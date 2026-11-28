@@ -476,4 +476,9 @@
     <string name="searching">Otsin…</string>
     <string name="listenHasNoISRC">Sellel kuulamisel on ISRC-kood puudu ja me seega ei saa automaatselt vastet leida.</string>
     <string name="noRecordingsMatchISRC">Ükski salvestis ei vasta selle kuulamise ISRC-koodile.</string>
+    <string name="apply">Rakenda muudatused</string>
+    <string name="editCollection">Muuda kogumikku</string>
+    <string name="confirmChanges">Kinnitakogumiku muutmisel tehtud muudatused</string>
+    <string name="selectedItemsWillBeAddedToCollection">Valitud kirjed lisatakse kogumikku</string>
+    <string name="selectedItemsWillBeDeletedFromCollection">Valitud kirjed kustutatakse kogumikust</string>
 </resources>
