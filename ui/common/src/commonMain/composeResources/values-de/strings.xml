@@ -476,4 +476,19 @@
     <string name="searching">Suchen...</string>
     <string name="noRecordingsMatchISRC">Keine Aufnahmen stimmten mit dem ISRC des Gehörten überein.</string>
     <string name="listenHasNoISRC">Dieser Titel hat keine ISRC-Nummer, daher könnte er nicht automatisch zuordnet werden.</string>
+    <string name="apply">Änderungen anwenden</string>
+    <string name="editCollection">Sammlung bearbeiten</string>
+    <string name="editCollectionsForX">Sammlungen für%1$s bearbeiten</string>
+    <string name="addedToMultipleCollections">%1$d hinzugefügt zu %2$d Sammlungen</string>
+    <string name="deletedFromMultipleCollections">%1$d gelöscht von %2$d Sammlungen</string>
+    <string name="editedMultipleCollections">%1$d Sammlungen bearbeitet (hinzugefügt zu %2$d, gelöscht von %3$d)</string>
+    <string name="editX">%1$d bearbeiten</string>
+    <string name="editingX">%1$d in Bearbeitung</string>
+    <string name="selectedItemsNotInCollection">Ausgewählte Items nicht in Sammlung</string>
+    <string name="someSelectedItemsInCollection">Einige ausgewählte Items in Sammlung</string>
+    <string name="selectedItemsInCollection">Ausgewählte Items in Sammlung</string>
+    <string name="selectedItemsWillBeAddedToCollection">Ausgewählte Items werden zur Sammlung hinzugefügt</string>
+    <string name="selectedItemsWillBeDeletedFromCollection">Ausgewählte Items werden aus der Sammlung gelöscht</string>
+    <string name="behaviour">Verhalten</string>
+    <string name="confirmChanges">Änderungen bestätigen, wenn Sammlungen bearbeitet werden</string>
 </resources>
