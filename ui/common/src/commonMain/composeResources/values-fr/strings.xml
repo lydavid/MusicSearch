@@ -480,4 +480,19 @@
     <string name="searching">Recherche en cours...</string>
     <string name="listenHasNoISRC">Cet enregistrement ne comporte pas de code ISRC ; nous ne pouvons donc pas l'associer automatiquement à un titre.</string>
     <string name="noRecordingsMatchISRC">Aucun enregistrement ne correspond à l'ISRC de cet enregistrement.</string>
+    <string name="apply">Appliquer les modifications</string>
+    <string name="editCollection">Modifier la collection</string>
+    <string name="editCollectionsForX">Modifier les collections pour %1$s</string>
+    <string name="addedToMultipleCollections">Ajout de %1$d à %2$d collections</string>
+    <string name="deletedFromMultipleCollections">%1$d ont été supprimés de %2$d collections</string>
+    <string name="editedMultipleCollections">%1$d collections modifiées (ajoutées à %2$d, supprimées de %3$d)</string>
+    <string name="editX">Modifier %1$d</string>
+    <string name="editingX">Modification de %1$d</string>
+    <string name="selectedItemsNotInCollection">Articles sélectionnés ne figurant pas dans la collection</string>
+    <string name="someSelectedItemsInCollection">Quelques pièces choisies de la collection</string>
+    <string name="selectedItemsInCollection">Sélection d'éléments de la collection</string>
+    <string name="selectedItemsWillBeAddedToCollection">Les éléments sélectionnés seront ajoutés à la collection</string>
+    <string name="selectedItemsWillBeDeletedFromCollection">Les éléments sélectionnés seront supprimés de la collection</string>
+    <string name="behaviour">Comportement</string>
+    <string name="confirmChanges">Valider les modifications lors de la modification des collections</string>
 </resources>
