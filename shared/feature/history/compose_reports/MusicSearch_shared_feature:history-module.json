@@ -23,8 +23,6 @@
   "composableLambdas": 15,
   "totalLambdas": 34,
   "featureFlags": {
-    "StrongSkipping": true,
-    "IntrinsicRemember": true,
     "OptimizeNonSkippingGroups": true,
     "PausableComposition": true
   }

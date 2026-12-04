@@ -563,7 +563,7 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable, [androidx.compo
   stable header: Function2<Composer, Int, Unit>? = @static null
   stable itemContent: @[ExtensionFunctionType] Function4<LazyItemScope, @[ParameterName(name = 'value')] T?, Composer, Int, Unit>
 )
-restartable skippable scheme("[androidx.compose.ui.UiComposable, [_], [_]]") fun ly.david.musicsearch.ui.common.paging.ScreenWithPagingLoadingAndError(
+restartable skippable scheme("[androidx.compose.ui.UiComposable, [Open(_)], [Open(_)]]") fun ly.david.musicsearch.ui.common.paging.ScreenWithPagingLoadingAndError(
   lazyPagingItems: LazyPagingItems<T>
   stable onLogin: Function0<Unit>
   stable noResultsText: String
@@ -595,7 +595,7 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun ly.david.
 fun ly.david.musicsearch.ui.common.place.getDisplayString(
   stable <this>: PlaceType
 ): String
-restartable skippable scheme("[0, [0]]") fun ly.david.musicsearch.ui.common.preview.PreviewTheme(
+restartable skippable scheme("[Open(0), [Open(0)]]") fun ly.david.musicsearch.ui.common.preview.PreviewTheme(
   stable darkTheme: Boolean = @dynamic <expression>
   stable content: Function2<Composer, Int, Unit>
 )
@@ -801,7 +801,7 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun ly.david.
   stable mergedContentDescription: String? = @static null
   stable textStyle: TextStyle? = @dynamic <expression>
 )
-restartable skippable scheme("[0, [0]]") fun ly.david.musicsearch.ui.common.theme.BaseTheme(
+restartable skippable scheme("[Open(0), [Open(0)]]") fun ly.david.musicsearch.ui.common.theme.BaseTheme(
   appPreferences: AppPreferences
   stable darkTheme: Boolean = @dynamic <expression>
   stable content: Function2<Composer, Int, Unit>
