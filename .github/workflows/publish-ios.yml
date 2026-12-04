@@ -39,7 +39,7 @@ jobs:
       # fastlane is no longer pre-installed on ubuntu-latest (ubuntu-26.04):
       # https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Readme.md
       - name: Setup Ruby
-        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1.347.0
         with:
           bundler-cache: true
 
