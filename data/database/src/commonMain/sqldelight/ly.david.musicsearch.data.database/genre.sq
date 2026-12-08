@@ -27,7 +27,14 @@ SELECT IFNULL(
     AND collection_entity.deleted = 0
     AND (
       genre.name LIKE :query OR
-      genre.disambiguation LIKE :query
+      genre.disambiguation LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = genre.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -48,7 +55,14 @@ WHERE collection_entity.id = :collectionId
 AND collection_entity.deleted = 0
 AND (
   genre.name LIKE :query OR
-  genre.disambiguation LIKE :query
+  genre.disambiguation LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = genre.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY genre.id
 ORDER BY
@@ -71,7 +85,14 @@ SELECT IFNULL(
     FROM genre
     WHERE (
       genre.name LIKE :query OR
-      genre.disambiguation LIKE :query
+      genre.disambiguation LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = genre.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -91,7 +112,14 @@ SELECT
 FROM genre
 WHERE (
   genre.name LIKE :query OR
-  genre.disambiguation LIKE :query
+  genre.disambiguation LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = genre.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 ORDER BY
   CASE :sortBy

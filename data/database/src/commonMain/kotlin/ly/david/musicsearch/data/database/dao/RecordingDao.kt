@@ -236,6 +236,7 @@ class RecordingDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllRecordings(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllRecordings(
@@ -251,6 +252,7 @@ class RecordingDao(
         queryProvider = { limit, offset ->
             transacter.getAllRecordings(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -273,6 +275,7 @@ class RecordingDao(
             transacter.getRecordingsByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -288,6 +291,7 @@ class RecordingDao(
     ) = transacter.getNumberOfRecordingsByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getRecordingsByCollection(
@@ -306,6 +310,7 @@ class RecordingDao(
             transacter.getRecordingsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -321,5 +326,6 @@ class RecordingDao(
     ): Query<Long> = transacter.getNumberOfRecordingsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 }

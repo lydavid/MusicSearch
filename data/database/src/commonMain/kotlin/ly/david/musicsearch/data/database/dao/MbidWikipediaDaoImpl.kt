@@ -15,14 +15,25 @@ class MbidWikipediaDaoImpl(
         languageTag: String,
         wikipediaExtract: WikipediaExtract,
     ) {
-        transacter.insert(
-            mbid_wikipedia = Mbid_wikipedia(
+        transacter.transaction {
+            transacter.insert(
+                mbid_wikipedia = Mbid_wikipedia(
+                    mbid = mbid,
+                    language_tag = languageTag,
+                    extract = wikipediaExtract.extract,
+                    url = wikipediaExtract.wikipediaUrl,
+                ),
+            )
+            transacter.deleteFtsByIdAndTag(
                 mbid = mbid,
-                language_tag = languageTag,
+                languageTag = languageTag,
+            )
+            transacter.insertFts(
+                mbid = mbid,
+                languageTag = languageTag,
                 extract = wikipediaExtract.extract,
-                url = wikipediaExtract.wikipediaUrl,
-            ),
-        )
+            )
+        }
     }
 
     override fun get(

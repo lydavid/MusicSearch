@@ -235,6 +235,7 @@ class LabelDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllLabels(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllLabels(
@@ -249,6 +250,7 @@ class LabelDao(
         queryProvider = { limit, offset ->
             transacter.getAllLabels(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -272,6 +274,7 @@ class LabelDao(
             transacter.getLabelsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -286,6 +289,7 @@ class LabelDao(
     ): Query<Long> = transacter.getNumberOfLabelsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getLabelsByEntity(
@@ -300,6 +304,7 @@ class LabelDao(
             transacter.getLabelsByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -314,6 +319,7 @@ class LabelDao(
     ) = transacter.getNumberOfLabelsByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     // region labels by release

@@ -116,7 +116,14 @@ SELECT IFNULL(
       label.disambiguation LIKE :query OR
       label.type LIKE :query OR
       label.label_code LIKE :query OR
-      label_alias.name LIKE :query
+      label_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = label.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -147,7 +154,14 @@ AND (
   label.disambiguation LIKE :query OR
   label.type LIKE :query OR
   label.label_code LIKE :query OR
-  label_alias.name LIKE :query
+  label_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = label.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY label.id
 ORDER BY
@@ -182,7 +196,14 @@ SELECT IFNULL(
       label.disambiguation LIKE :query OR
       label.type LIKE :query OR
       label.label_code LIKE :query OR
-      label_alias.name LIKE :query
+      label_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = label.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -212,7 +233,14 @@ AND (
   label.disambiguation LIKE :query OR
   label.type LIKE :query OR
   label.label_code LIKE :query OR
-  label_alias.name LIKE :query
+  label_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = label.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY label.id
 ORDER BY
@@ -274,7 +302,14 @@ SELECT IFNULL(
       label.disambiguation LIKE :query OR
       label.type LIKE :query OR
       label.label_code LIKE :query OR
-      label_alias.name LIKE :query
+      label_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = label.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -303,7 +338,14 @@ WHERE (
   label.disambiguation LIKE :query OR
   label.type LIKE :query OR
   label.label_code LIKE :query OR
-  label_alias.name LIKE :query
+  label_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = label.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY label.id
 ORDER BY

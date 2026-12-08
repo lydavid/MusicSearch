@@ -214,6 +214,7 @@ class ReleaseGroupDaoImpl(
     ) = transacter.getCountOfReleaseGroupsByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     override fun getCountOfReleaseGroupsByArtist(entityId: String): Int =
@@ -337,6 +338,7 @@ class ReleaseGroupDaoImpl(
         query: String,
     ): Query<Long> = transacter.getCountOfAllReleaseGroups(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllReleaseGroups(
@@ -352,6 +354,7 @@ class ReleaseGroupDaoImpl(
         queryProvider = { limit, offset ->
             transacter.getAllReleaseGroups(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -377,6 +380,7 @@ class ReleaseGroupDaoImpl(
             transacter.getReleaseGroupsByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -402,6 +406,7 @@ class ReleaseGroupDaoImpl(
             transacter.getReleaseGroupsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -417,5 +422,6 @@ class ReleaseGroupDaoImpl(
     ): Query<Long> = transacter.getCountOfReleaseGroupsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 }

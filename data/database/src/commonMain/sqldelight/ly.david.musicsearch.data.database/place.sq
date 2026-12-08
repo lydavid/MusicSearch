@@ -98,7 +98,14 @@ SELECT IFNULL(
       place.disambiguation LIKE :query OR
       place.address LIKE :query OR
       place.type LIKE :query OR
-      place_alias.name LIKE :query
+      place_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = place.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -132,7 +139,14 @@ AND (
   place.disambiguation LIKE :query OR
   place.address LIKE :query OR
   place.type LIKE :query OR
-  place_alias.name LIKE :query
+  place_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = place.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY place.id
 ORDER BY
@@ -168,7 +182,14 @@ SELECT IFNULL(
       place.disambiguation LIKE :query OR
       place.address LIKE :query OR
       place.type LIKE :query OR
-      place_alias.name LIKE :query
+      place_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = place.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -201,7 +222,14 @@ AND (
   place.disambiguation LIKE :query OR
   place.address LIKE :query OR
   place.type LIKE :query OR
-  place_alias.name LIKE :query
+  place_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = place.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY place.id
 ORDER BY
@@ -234,7 +262,14 @@ SELECT IFNULL(
       place.disambiguation LIKE :query OR
       place.address LIKE :query OR
       place.type LIKE :query OR
-      place_alias.name LIKE :query
+      place_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = place.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -266,7 +301,14 @@ WHERE (
   place.disambiguation LIKE :query OR
   place.address LIKE :query OR
   place.type LIKE :query OR
-  place_alias.name LIKE :query
+  place_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = place.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY place.id
 ORDER BY

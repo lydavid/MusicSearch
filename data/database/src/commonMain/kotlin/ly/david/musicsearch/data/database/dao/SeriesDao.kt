@@ -116,6 +116,7 @@ class SeriesDao(
             transacter.getSeriesByCollection(
                 collectionId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -130,6 +131,7 @@ class SeriesDao(
     ): Query<Long> = transacter.getNumberOfSeriesByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     fun observeCountOfSeries(
@@ -156,6 +158,7 @@ class SeriesDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllSeries(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllSeries(
@@ -170,6 +173,7 @@ class SeriesDao(
         queryProvider = { limit, offset ->
             transacter.getAllSeries(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,

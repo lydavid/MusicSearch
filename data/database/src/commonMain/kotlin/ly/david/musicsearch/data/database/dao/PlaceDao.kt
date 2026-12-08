@@ -204,6 +204,7 @@ class PlaceDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllPlaces(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllPlaces(
@@ -218,6 +219,7 @@ class PlaceDao(
         queryProvider = { limit, offset ->
             transacter.getAllPlaces(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -238,6 +240,7 @@ class PlaceDao(
             transacter.getPlacesByArea(
                 areaId = areaId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -252,6 +255,7 @@ class PlaceDao(
     ) = transacter.getNumberOfPlacesByArea(
         areaId = areaId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getPlacesByCollection(
@@ -269,6 +273,7 @@ class PlaceDao(
             transacter.getPlacesByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -283,6 +288,7 @@ class PlaceDao(
     ): Query<Long> = transacter.getNumberOfPlacesByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
     // endregion
 }

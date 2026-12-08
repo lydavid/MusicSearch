@@ -95,7 +95,14 @@ SELECT IFNULL(
       event.time LIKE :query OR
       event.begin LIKE :query OR
       event.end LIKE :query OR
-      event_alias.name LIKE :query
+      event_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = event.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -134,7 +141,14 @@ AND (
   event.time LIKE :query OR
   event.`begin` LIKE :query OR
   event.`end` LIKE :query OR
-  event_alias.name LIKE :query
+  event_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = event.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY event.id
 ORDER BY
@@ -168,7 +182,14 @@ SELECT IFNULL(
       event.name LIKE :query OR
       event.disambiguation LIKE :query OR
       event.type LIKE :query OR
-      event_alias.name LIKE :query
+      event_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = event.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -206,7 +227,14 @@ AND (
   event.time LIKE :query OR
   event.`begin` LIKE :query OR
   event.`end` LIKE :query OR
-  event_alias.name LIKE :query
+  event_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = event.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY event.id
 ORDER BY
@@ -237,7 +265,14 @@ SELECT IFNULL(
       e.name LIKE :query OR
       e.disambiguation LIKE :query OR
       e.type LIKE :query OR
-      event_alias.name LIKE :query
+      event_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = e.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -274,7 +309,14 @@ WHERE (
   event.time LIKE :query OR
   event.`begin` LIKE :query OR
   event.`end` LIKE :query OR
-  event_alias.name LIKE :query
+  event_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = event.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY event.id
 ORDER BY

@@ -190,7 +190,14 @@ AND (
   `release`.country_code LIKE :query OR
   catalog_info.catalog_numbers LIKE :query OR
   ac.name LIKE :query OR
-  release_alias.name LIKE :query
+  release_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 getReleasesByLabel:
@@ -300,7 +307,14 @@ AND (
   `release`.country_code LIKE :query OR
   catalog_info.catalog_numbers LIKE :query OR
   artist_credit_names LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 ORDER BY
   CASE :sortBy
@@ -343,7 +357,14 @@ AND (
   `release`.date LIKE :query OR
   `release`.country_code LIKE :query OR
   ac.name LIKE :query OR
-  release_alias.name LIKE :query
+  release_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 getReleasesByCollection:
@@ -436,7 +457,14 @@ AND (
   `release`.date LIKE :query OR
   `release`.country_code LIKE :query OR
   artist_credit_names LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 ORDER BY
   CASE :sortBy
@@ -474,7 +502,14 @@ AND (
   `release`.date LIKE :query OR
   `release`.country_code LIKE :query OR
   ac.name LIKE :query OR
-  release_alias.name LIKE :query
+  release_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 getReleasesByEntity:
@@ -569,7 +604,14 @@ AND (
   `release`.date LIKE :query OR
   `release`.country_code LIKE :query OR
   artist_credit_names LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 ORDER BY
   CASE :sortBy
@@ -613,7 +655,14 @@ AND (
   `release`.date LIKE :query OR
   `release`.country_code LIKE :query OR
   ac.name LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 -- left join artist credits because we can insert stub releases from browsing listens
@@ -695,7 +744,14 @@ AND (
   `release`.date LIKE :query OR
   `release`.country_code LIKE :query OR
   artist_credit_names LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = `release`.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 ORDER BY
   CASE :sortBy

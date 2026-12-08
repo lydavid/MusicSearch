@@ -60,7 +60,14 @@ SELECT IFNULL(
       instrument.disambiguation LIKE :query OR
       instrument.type LIKE :query OR
       instrument.description LIKE :query OR
-      instrument_alias.name LIKE :query
+      instrument_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = instrument.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -88,7 +95,14 @@ AND (
   instrument.disambiguation LIKE :query OR
   instrument.type LIKE :query OR
   instrument.description LIKE :query OR
-  instrument_alias.name LIKE :query
+  instrument_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = instrument.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY instrument.id
 ORDER BY
@@ -115,7 +129,14 @@ SELECT IFNULL(
       instrument.disambiguation LIKE :query OR
       instrument.type LIKE :query OR
       instrument.description LIKE :query OR
-      instrument_alias.name LIKE :query
+      instrument_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = instrument.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -142,7 +163,14 @@ WHERE (
   instrument.disambiguation LIKE :query OR
   instrument.type LIKE :query OR
   instrument.description LIKE :query OR
-  instrument_alias.name LIKE :query
+  instrument_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = instrument.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY instrument.id
 ORDER BY
