@@ -6,4 +6,4 @@ Use `./gradlew :data:database:verifyCommonMainDatabaseMigration` after changing 
 
 Use `./gradlew detektMetadataCommonMain` after changing common source set.
 
-Run `./gradlew check` and `./gradlew :android:app:assembleFDroidDebug` before reporting done.
+Run `./gradlew check`, `./gradlew konsist-test:test --rerun-tasks`, and `./gradlew :android:app:assembleFDroidDebug` before reporting done.
