@@ -87,6 +87,7 @@ class GenreDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllGenres(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getGenresByCollection(
@@ -104,6 +105,7 @@ class GenreDao(
             transacter.getGenresByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -118,6 +120,7 @@ class GenreDao(
     ): Query<Long> = transacter.getNumberOfGenresByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllGenres(
@@ -132,6 +135,7 @@ class GenreDao(
         queryProvider = { limit, offset ->
             transacter.getAllGenres(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,

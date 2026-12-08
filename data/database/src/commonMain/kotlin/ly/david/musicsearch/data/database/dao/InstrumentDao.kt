@@ -123,6 +123,7 @@ class InstrumentDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllInstruments(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getInstrumentsByCollection(
@@ -140,6 +141,7 @@ class InstrumentDao(
             transacter.getInstrumentsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -154,6 +156,7 @@ class InstrumentDao(
     ): Query<Long> = transacter.getNumberOfInstrumentsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllInstruments(
@@ -168,6 +171,7 @@ class InstrumentDao(
         queryProvider = { limit, offset ->
             transacter.getAllInstruments(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,

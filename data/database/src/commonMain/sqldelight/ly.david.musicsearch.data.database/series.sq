@@ -55,7 +55,14 @@ SELECT IFNULL(
       series.name LIKE :query OR
       series.disambiguation LIKE :query OR
       series.type LIKE :query OR
-      series_alias.name LIKE :query
+      series_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = series.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -81,7 +88,14 @@ AND (
   series.name LIKE :query OR
   series.disambiguation LIKE :query OR
   series.type LIKE :query OR
-  series_alias.name LIKE :query
+  series_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = series.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY series.id
 ORDER BY
@@ -107,7 +121,14 @@ SELECT IFNULL(
       series.name LIKE :query OR
       series.disambiguation LIKE :query OR
       series.type LIKE :query OR
-      series_alias.name LIKE :query
+      series_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = series.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -132,7 +153,14 @@ WHERE (
   series.name LIKE :query OR
   series.disambiguation LIKE :query OR
   series.type LIKE :query OR
-  series_alias.name LIKE :query
+  series_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = series.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY series.id
 ORDER BY

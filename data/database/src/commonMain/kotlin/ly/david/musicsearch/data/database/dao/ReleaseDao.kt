@@ -304,6 +304,7 @@ class ReleaseDao(
     ) = transacter.getNumberOfReleasesByLabel(
         entityId = labelId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
         statuses = showReleaseStatuses,
     )
 
@@ -325,6 +326,7 @@ class ReleaseDao(
             transacter.getReleasesByLabel(
                 entityId = labelId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 statuses = showReleaseStatuses,
                 sortBy = sortOption.order.toLong(),
@@ -370,6 +372,7 @@ class ReleaseDao(
     ) = transacter.getNumberOfReleasesByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
         statuses = showReleaseStatuses,
     )
 
@@ -391,6 +394,7 @@ class ReleaseDao(
             transacter.getReleasesByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 statuses = showReleaseStatuses,
                 sortBy = sortOption.order.toLong(),
@@ -421,6 +425,7 @@ class ReleaseDao(
             transacter.getReleasesByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 statuses = showReleaseStatuses,
                 sortBy = sortOption.order.toLong(),
@@ -438,6 +443,7 @@ class ReleaseDao(
     ): Query<Long> = transacter.getNumberOfReleasesByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
         statuses = showReleaseStatuses,
     )
 
@@ -479,6 +485,7 @@ class ReleaseDao(
         showReleaseStatuses: Set<ReleaseStatus>,
     ): Query<Long> = transacter.getCountOfAllReleases(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
         statuses = showReleaseStatuses,
     )
 
@@ -497,6 +504,7 @@ class ReleaseDao(
         queryProvider = { limit, offset ->
             transacter.getAllReleases(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 username = username,
                 statuses = showReleaseStatuses,

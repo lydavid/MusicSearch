@@ -93,7 +93,14 @@ SELECT IFNULL(
       area.disambiguation LIKE :query OR
       area.sort_name LIKE :query OR
       area.type LIKE :query OR
-      area_alias.name LIKE :query
+      area_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = area.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -126,7 +133,14 @@ AND (
   area.disambiguation LIKE :query OR
   area.sort_name LIKE :query OR
   area.type LIKE :query OR
-  area_alias.name LIKE :query
+  area_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = area.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY area.id
 ORDER BY
@@ -209,7 +223,14 @@ SELECT IFNULL(
       area.disambiguation LIKE :query OR
       area.sort_name LIKE :query OR
       area.type LIKE :query OR
-      area_alias.name LIKE :query
+      area_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = area.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -241,7 +262,14 @@ WHERE (
   area.disambiguation LIKE :query OR
   area.sort_name LIKE :query OR
   area.type LIKE :query OR
-  area_alias.name LIKE :query
+  area_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = area.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY area.id
 ORDER BY

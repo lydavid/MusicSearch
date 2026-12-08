@@ -100,7 +100,14 @@ SELECT IFNULL(
       work.type LIKE :query OR
       work.languages LIKE :query OR
       work.iswcs LIKE :query OR
-      work_alias.name LIKE :query
+      work_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = work.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -154,7 +161,14 @@ AND (
   work.type LIKE :query OR
   work.languages LIKE :query OR
   work.iswcs LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = work.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY work.id
 ORDER BY
@@ -187,7 +201,14 @@ SELECT IFNULL(
       work.type LIKE :query OR
       work.languages LIKE :query OR
       work.iswcs LIKE :query OR
-      work_alias.name LIKE :query
+      work_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = work.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -240,7 +261,14 @@ AND (
   work.type LIKE :query OR
   work.languages LIKE :query OR
   work.iswcs LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = work.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY work.id
 ORDER BY
@@ -270,7 +298,14 @@ SELECT IFNULL(
       work.type LIKE :query OR
       work.languages LIKE :query OR
       work.iswcs LIKE :query OR
-      work_alias.name LIKE :query
+      work_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = work.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -317,7 +352,14 @@ WHERE (
   work.type LIKE :query OR
   work.languages LIKE :query OR
   work.iswcs LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = work.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY work.id
 ORDER BY

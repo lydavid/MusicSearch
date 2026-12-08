@@ -202,7 +202,14 @@ AND (
   release_group.primary_type LIKE :query OR
   release_group.secondary_types LIKE :query OR
   ac.name LIKE :query OR
-  release_group_alias.name LIKE :query
+  release_group_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = release_group.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 getReleaseGroupsByEntity:
@@ -283,7 +290,14 @@ AND (
   release_group.primary_type LIKE :query OR
   release_group.secondary_types LIKE :query OR
   artist_credits LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = release_group.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY release_group.id
 ORDER BY
@@ -329,7 +343,14 @@ AND (
   release_group.primary_type LIKE :query OR
   release_group.secondary_types LIKE :query OR
   ac.name LIKE :query OR
-  release_group_alias.name LIKE :query
+  release_group_alias.name LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = release_group.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 getReleaseGroupsByCollection:
@@ -411,7 +432,14 @@ AND (
   release_group.primary_type LIKE :query OR
   release_group.secondary_types LIKE :query OR
   artist_credits LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = release_group.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY release_group.id
 ORDER BY
@@ -459,7 +487,14 @@ WHERE (
   release_group.primary_type LIKE :query OR
   release_group.secondary_types LIKE :query OR
   ac.name LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = release_group.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 );
 
 getAllReleaseGroups:
@@ -542,7 +577,14 @@ WHERE (
   release_group.primary_type LIKE :query OR
   release_group.secondary_types LIKE :query OR
   artist_credits LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = release_group.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 ORDER BY
   CASE :sortBy

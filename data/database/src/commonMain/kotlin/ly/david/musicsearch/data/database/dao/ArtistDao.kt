@@ -200,6 +200,7 @@ class ArtistDao(
     ) = transacter.getNumberOfArtistsByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     fun getArtists(
@@ -266,6 +267,7 @@ class ArtistDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllArtists(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllArtists(
@@ -281,6 +283,7 @@ class ArtistDao(
         queryProvider = { limit, offset ->
             transacter.getAllArtists(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -306,6 +309,7 @@ class ArtistDao(
             transacter.getArtistsByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -331,6 +335,7 @@ class ArtistDao(
             transacter.getArtistsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -346,5 +351,6 @@ class ArtistDao(
     ): Query<Long> = transacter.getNumberOfArtistsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 }

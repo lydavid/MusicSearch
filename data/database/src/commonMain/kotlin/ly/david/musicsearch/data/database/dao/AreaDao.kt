@@ -219,6 +219,7 @@ class AreaDaoImpl(
         query: String,
     ): Query<Long> = transacter.getCountOfAllAreas(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllAreas(
@@ -233,6 +234,7 @@ class AreaDaoImpl(
         queryProvider = { limit, offset ->
             transacter.getAllAreas(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -256,6 +258,7 @@ class AreaDaoImpl(
             transacter.getAreasByCollection(
                 collectionId = mbid,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -270,6 +273,7 @@ class AreaDaoImpl(
     ): Query<Long> = transacter.getNumberOfAreasByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
     // endregion
 

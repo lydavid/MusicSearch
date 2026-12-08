@@ -199,6 +199,7 @@ class WorkDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllWorks(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllWorks(
@@ -214,6 +215,7 @@ class WorkDao(
         queryProvider = { limit, offset ->
             transacter.getAllWorks(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -236,6 +238,7 @@ class WorkDao(
             transacter.getWorksByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -251,6 +254,7 @@ class WorkDao(
     ) = transacter.getNumberOfWorksByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getWorksByCollection(
@@ -269,6 +273,7 @@ class WorkDao(
             transacter.getWorksByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -284,5 +289,6 @@ class WorkDao(
     ): Query<Long> = transacter.getNumberOfWorksByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 }

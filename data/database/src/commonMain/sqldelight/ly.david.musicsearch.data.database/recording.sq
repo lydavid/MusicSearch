@@ -167,7 +167,14 @@ SELECT IFNULL(
       recording.first_release_date LIKE :query OR
       recording_isrc.isrc LIKE :query OR
       ac.name LIKE :query OR
-      recording_alias.name LIKE :query
+      recording_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = recording.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -223,7 +230,14 @@ AND (
   recording.first_release_date LIKE :query OR
   recording_isrc.isrcs LIKE :query OR
   ac.name LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = recording.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY recording.id
 ORDER BY
@@ -265,7 +279,14 @@ SELECT IFNULL(
       recording.first_release_date LIKE :query OR
       recording_isrc.isrc LIKE :query OR
       ac.name LIKE :query OR
-      recording_alias.name LIKE :query
+      recording_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = recording.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -320,7 +341,14 @@ AND (
   recording.first_release_date LIKE :query OR
   recording_isrc.isrcs LIKE :query OR
   ac.name LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = recording.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY recording.id
 ORDER BY
@@ -359,7 +387,14 @@ SELECT IFNULL(
       recording.first_release_date LIKE :query OR
       recording_isrc.isrc LIKE :query OR
       ac.name LIKE :query OR
-      recording_alias.name LIKE :query
+      recording_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = recording.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+        AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -408,7 +443,14 @@ WHERE (
   recording.first_release_date LIKE :query OR
   recording_isrc.isrcs LIKE :query OR
   ac.name LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = recording.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY recording.id
 ORDER BY

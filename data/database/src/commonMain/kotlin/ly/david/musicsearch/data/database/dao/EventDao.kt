@@ -187,6 +187,7 @@ class EventDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllEvents(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getAllEvents(
@@ -201,6 +202,7 @@ class EventDao(
         queryProvider = { limit, offset ->
             transacter.getAllEvents(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -224,6 +226,7 @@ class EventDao(
             transacter.getEventsByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -238,6 +241,7 @@ class EventDao(
     ) = transacter.getNumberOfEventsByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     private fun getEventsByCollection(
@@ -255,6 +259,7 @@ class EventDao(
             transacter.getEventsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
                 offset = offset,
@@ -269,5 +274,6 @@ class EventDao(
     ): Query<Long> = transacter.getNumberOfEventsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 }
