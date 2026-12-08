@@ -118,7 +118,14 @@ SELECT IFNULL(
       artist.type LIKE :query OR
       artist.gender LIKE :query OR
       artist.country_code LIKE :query OR
-      artist_alias.name LIKE :query
+      artist_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = artist.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -177,7 +184,14 @@ AND (
   artist.type LIKE :query OR
   artist.gender LIKE :query OR
   artist.country_code LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = artist.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY artist.id
 ORDER BY
@@ -218,7 +232,14 @@ SELECT IFNULL(
       artist.type LIKE :query OR
       artist.gender LIKE :query OR
       artist.country_code LIKE :query OR
-      artist_alias.name LIKE :query
+      artist_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = artist.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -275,7 +296,14 @@ AND (
   artist.type LIKE :query OR
   artist.gender LIKE :query OR
   artist.country_code LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = artist.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY artist.id
 ORDER BY
@@ -313,7 +341,14 @@ SELECT IFNULL(
       artist.type LIKE :query OR
       artist.gender LIKE :query OR
       artist.country_code LIKE :query OR
-      artist_alias.name LIKE :query
+      artist_alias.name LIKE :query OR
+      EXISTS (
+        SELECT 1
+        FROM mbid_wikipedia_fts
+        WHERE mbid = artist.id
+        AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+      )
     )
   ),
   0
@@ -364,7 +399,14 @@ WHERE (
   artist.type LIKE :query OR
   artist.gender LIKE :query OR
   artist.country_code LIKE :query OR
-  aliases.alias_names LIKE :query
+  aliases.alias_names LIKE :query OR
+  EXISTS (
+    SELECT 1
+    FROM mbid_wikipedia_fts
+    WHERE mbid = artist.id
+    AND mbid_wikipedia_fts MATCH :wikipediaQuery
+    AND :wikipediaQuery IS NOT NULL
+  )
 )
 GROUP BY artist.id
 ORDER BY
