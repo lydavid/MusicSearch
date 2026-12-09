@@ -200,6 +200,7 @@ class ArtistDao(
     ) = transacter.getNumberOfArtistsByEntity(
         entityId = entityId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
 
     fun getArtists(
@@ -266,7 +267,15 @@ class ArtistDao(
         query: String,
     ): Query<Long> = transacter.getCountOfAllArtists(
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
+
+    /**
+     * Builds the FTS5 MATCH expression for [query], or null when the query is
+     * too short to search (FTS is then skipped via `MATCH IS NOT NULL`).
+     */
+    private fun wikipediaMatchQuery(query: String): String? =
+        if (query.length < MIN_WIKIPEDIA_QUERY_LENGTH) null else "\"" + query.replace("\"", "\"\"") + "\""
 
     private fun getAllArtists(
         query: String,
@@ -281,6 +290,7 @@ class ArtistDao(
         queryProvider = { limit, offset ->
             transacter.getAllArtists(
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -306,6 +316,7 @@ class ArtistDao(
             transacter.getArtistsByEntity(
                 entityId = entityId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -331,6 +342,7 @@ class ArtistDao(
             transacter.getArtistsByCollection(
                 collectionId = collectionId,
                 query = "%$query%",
+                wikipediaQuery = wikipediaMatchQuery(query),
                 username = username,
                 sortBy = sortOption.order.toLong(),
                 limit = limit,
@@ -346,5 +358,10 @@ class ArtistDao(
     ): Query<Long> = transacter.getNumberOfArtistsByCollection(
         collectionId = collectionId,
         query = "%$query%",
+        wikipediaQuery = wikipediaMatchQuery(query),
     )
+
+    private companion object {
+        const val MIN_WIKIPEDIA_QUERY_LENGTH = 3
+    }
 }

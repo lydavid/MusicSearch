@@ -7,9 +7,19 @@ CREATE TABLE mbid_wikipedia (
   PRIMARY KEY (mbid, language_tag)
 );
 
+CREATE VIRTUAL TABLE mbid_wikipedia_fts USING fts5(
+  mbid UNINDEXED,
+  language_tag UNINDEXED,
+  extract
+);
+
 insert:
 INSERT OR IGNORE INTO mbid_wikipedia
 VALUES ?;
+
+insertFts:
+INSERT OR REPLACE INTO mbid_wikipedia_fts (mbid, language_tag, extract)
+VALUES (:mbid, :languageTag, :extract);
 
 get:
 SELECT
@@ -19,6 +29,10 @@ FROM mbid_wikipedia
 WHERE mbid = :mbid AND language_tag = :languageTag
 LIMIT 1;
 
-deleteByIdAndTag:
+deleteByIdAndTag {
 DELETE FROM mbid_wikipedia
 WHERE mbid = :mbid AND language_tag = :languageTag;
+
+DELETE FROM mbid_wikipedia_fts
+WHERE mbid = :mbid AND language_tag = :languageTag;
+}

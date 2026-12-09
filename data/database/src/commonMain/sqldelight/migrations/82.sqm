@@ -1,0 +1,16 @@
+CREATE VIRTUAL TABLE mbid_wikipedia_fts USING fts5(
+  mbid UNINDEXED,
+  language_tag UNINDEXED,
+  extract
+);
+
+INSERT INTO mbid_wikipedia_fts (
+  mbid,
+  language_tag,
+  extract
+)
+SELECT
+  mbid,
+  language_tag,
+  extract
+FROM mbid_wikipedia;
