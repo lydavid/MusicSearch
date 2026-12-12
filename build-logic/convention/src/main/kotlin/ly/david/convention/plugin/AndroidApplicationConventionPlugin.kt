@@ -30,6 +30,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 private fun Project.configureAndroid() {
     android {
         compileSdk = COMPILE_SDK_VERSION
+        compileSdkMinor = 1
 
         defaultConfig {
             minSdk = MIN_SDK_VERSION
