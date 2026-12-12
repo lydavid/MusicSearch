@@ -506,15 +506,18 @@
         },
         {
             "uniqueId": "androidx.emoji2:emoji2",
-            "artifactVersion": "1.4.0",
+            "artifactVersion": "1.7.0",
             "name": "Emoji2",
             "description": "Core library to enable emoji compatibility in Kitkat and newer devices to avoid the empty emoji characters.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.4.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.7.0",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
                 }
             ],
+            "organization": {
+                "name": "The Android Open Source Project"
+            },
             "scm": {
                 "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
                 "url": "https://cs.android.com/androidx/platform/frameworks/support"
@@ -1303,7 +1306,7 @@
         },
         {
             "uniqueId": "io.coil-kt.coil3:coil-android",
-            "artifactVersion": "3.6.3",
+            "artifactVersion": "3.7.0",
             "name": "coil",
             "description": "An image loading library for Android and Compose Multiplatform.",
             "website": "https://github.com/coil-kt/coil",
@@ -1591,7 +1594,7 @@
         },
         {
             "uniqueId": "org.jetbrains.compose.components:components-resources-android",
-            "artifactVersion": "1.12.2",
+            "artifactVersion": "1.13.0",
             "name": "Resources for Compose JB",
             "description": "Resources for Compose JB",
             "website": "https://github.com/JetBrains/compose-multiplatform",
