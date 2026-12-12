@@ -1,6 +1,7 @@
 package ly.david.musicsearch.data.listenbrainz.api
 
 import io.ktor.client.HttpClient
+import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.AuthProvider
@@ -18,6 +19,8 @@ import kotlinx.serialization.Serializable
 import ly.david.musicsearch.shared.domain.MS_IN_SECOND
 import ly.david.musicsearch.shared.domain.app.AppInfo
 import ly.david.musicsearch.shared.domain.common.ifNotEmpty
+import ly.david.musicsearch.shared.domain.error.ErrorResolution
+import ly.david.musicsearch.shared.domain.error.HandledException
 import ly.david.musicsearch.shared.domain.listen.ListenBrainzAuthStore
 import ly.david.musicsearch.shared.domain.listen.ListenBrainzRepository
 import ly.david.musicsearch.shared.domain.listen.ListenSubmission
@@ -175,14 +178,24 @@ class ListenBrainzApiImpl(
         }.body()
     }
 
+    @Suppress("SwallowedException")
     override suspend fun getRecordingMetadata(recordingMusicBrainzId: String): RecordingMetadata? {
-        return httpClient.get {
+        val response = httpClient.get {
             url {
                 appendPathSegments("metadata/recording/")
                 parameter("recording_mbids", recordingMusicBrainzId)
                 parameter("inc", "artist release")
             }
-        }.body<Map<String, RecordingMetadata>>()[recordingMusicBrainzId]
+        }
+        val recordingMetadata = try {
+            response.body<Map<String, RecordingMetadata>>()
+        } catch (_: NoTransformationFoundException) {
+            throw HandledException(
+                userMessage = "ListenBrainz returned an unexpected response.",
+                errorResolution = ErrorResolution.Retry,
+            )
+        }
+        return recordingMetadata[recordingMusicBrainzId]
     }
 
     @Serializable
