@@ -481,4 +481,14 @@
     <string name="confirmChanges">Kinnitakogumiku muutmisel tehtud muudatused</string>
     <string name="selectedItemsWillBeAddedToCollection">Valitud kirjed lisatakse kogumikku</string>
     <string name="selectedItemsWillBeDeletedFromCollection">Valitud kirjed kustutatakse kogumikust</string>
+    <string name="editCollectionsForX">Muuda kogumikke: %1$s</string>
+    <string name="selectedItemsNotInCollection">Valitud objektid pole kogumikus</string>
+    <string name="someSelectedItemsInCollection">Mõned valitud objektid on kogumikus</string>
+    <string name="selectedItemsInCollection">Valitud objektid on kogumikus</string>
+    <string name="behaviour">Käitumine</string>
+    <string name="editX">Muuda: „%1$d“</string>
+    <string name="editingX">„%1$d“ on muutmisel</string>
+    <string name="addedToMultipleCollections">%1$d objekti on lisatud %2$d kogumikku</string>
+    <string name="deletedFromMultipleCollections">%1$d objekti on kustutatud %2$d-st kogumikust</string>
+    <string name="editedMultipleCollections">%1$d kogumikku on muudetud (lisatud %2$d-le, kustutatud %3$d-st)</string>
 </resources>
