@@ -50,7 +50,11 @@ class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
 
 private fun KotlinMultiplatformExtension.configureMultiplatformAndroid() {
     android {
-        compileSdk = COMPILE_SDK_VERSION
+        compileSdk {
+            version = release(COMPILE_SDK_VERSION) {
+                minorApiLevel = COMPILE_SDK_MINOR_VERSION
+            }
+        }
 
         androidResources.enable = true
 

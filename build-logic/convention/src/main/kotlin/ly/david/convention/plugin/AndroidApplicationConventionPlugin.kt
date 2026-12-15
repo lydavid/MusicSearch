@@ -10,6 +10,7 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
 const val COMPILE_SDK_VERSION = 37
+const val COMPILE_SDK_MINOR_VERSION = 1
 private const val MIN_SDK_VERSION = 24
 
 @Suppress("unused")
@@ -30,7 +31,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 private fun Project.configureAndroid() {
     android {
         compileSdk = COMPILE_SDK_VERSION
-        compileSdkMinor = 1
+        compileSdkMinor = COMPILE_SDK_MINOR_VERSION
 
         defaultConfig {
             minSdk = MIN_SDK_VERSION
