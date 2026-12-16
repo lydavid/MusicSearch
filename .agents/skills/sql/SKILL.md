@@ -24,7 +24,8 @@ Then `./gradlew clean` and rebuild. (The cache can contain outputs from an old g
 ## Migrations (.sqm)
 
 - The new migration file number must be 1 higher than the current highest numbered `.sqm` in `data/database/src/commonMain/sqldelight/migrations/`. Don't worry about gaps in the numbering.
-- The generated schema version is highest migration number + 1. After changing migrations, run `./gradlew :data:database:generateCommonMainDatabaseSchema` to regenerate the `.db` snapshot in `sqldelight/databases/` (delete any stale higher-numbered snapshots), and `./gradlew :data:database:verifyCommonMainDatabaseMigration` to verify.
+- Never generate these db files locally. An automated task will do it after the changes reach `main` branch.
+- Run `./gradlew :data:database:verifyCommonMainDatabaseMigration` to verify migration.
 
 ## SqlDelight type inference gotchas
 
