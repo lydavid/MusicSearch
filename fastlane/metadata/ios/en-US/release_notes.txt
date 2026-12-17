@@ -1,2 +1,6 @@
 
-* support bulk editing collections from bottom sheet: default now requires you to confirm changes; add setting in Behaviour to turn off confirm changes which is similar to previous experience; relocate scroll to hide top app bar and pull to refresh under Behaviour
+* resolve intermittent crash when linking or refreshing listen metadata
+
+### Features
+
+* support filtering lists by Wikipedia extract

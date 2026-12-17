@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.141.0](https://github.com/lydavid/MusicSearch/compare/v1.140.0...v1.141.0) (2026-12-17)
+
+### Bug Fixes
+
+* resolve intermittent crash when linking or refreshing listen metadata ([72f7ff0](https://github.com/lydavid/MusicSearch/commit/72f7ff0d7d2e034f007d997f60c979b93535bef6))
+
+### Features
+
+* support filtering lists by Wikipedia extract ([b5b8ba8](https://github.com/lydavid/MusicSearch/commit/b5b8ba87f28e8b21644baf83529d170f2c5d1a47))
+
 ## [1.140.0](https://github.com/lydavid/MusicSearch/compare/v1.139.3...v1.140.0) (2026-11-25)
 
 ### Features
