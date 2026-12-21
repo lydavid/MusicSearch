@@ -24,24 +24,27 @@ class GetSearchResults(
 ) {
     private val _searchQueries = MutableStateFlow(MusicBrainzEntityType.ARTIST to "")
 
+    // Built once: each flow cached in coroutineScope keeps collecting _searchQueries until the app ends,
+    // so building one per call would start another search for every later query.
+    private val searchResults: Flow<PagingData<ListItemModel>> = _searchQueries
+        .debounce(SEARCH_DELAY_MS)
+        .distinctUntilChanged()
+        .flatMapLatest { (currentEntity, currentQuery) ->
+            when {
+                currentQuery.isBlank() -> emptyFlow()
+                else -> searchResultsRepository.observeSearchResults(
+                    entity = currentEntity,
+                    query = currentQuery,
+                )
+            }
+        }
+        .cachedIn(scope = coroutineScope)
+
     operator fun invoke(
         entity: MusicBrainzEntityType,
         query: String,
     ): Flow<PagingData<ListItemModel>> {
         _searchQueries.value = entity to query
-
-        return _searchQueries
-            .debounce(SEARCH_DELAY_MS)
-            .distinctUntilChanged()
-            .flatMapLatest { (currentEntity, currentQuery) ->
-                when {
-                    currentQuery.isBlank() -> emptyFlow()
-                    else -> searchResultsRepository.observeSearchResults(
-                        entity = currentEntity,
-                        query = currentQuery,
-                    )
-                }
-            }
-            .cachedIn(scope = coroutineScope)
+        return searchResults
     }
 }
