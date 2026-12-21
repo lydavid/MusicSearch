@@ -38,3 +38,11 @@ Generated Kotlin parameter types are inferred from SQL usage:
 ## Testing FTS5 against real data
 
 Copy `musicsearch.db` to `/tmp` first and test there; never mutate the real database. Use a small `python3` script with bound params rather than heredocs in the `sqlite3` CLI — quoting is error-prone on macOS.
+
+## Listen aggregation queries
+
+Any SQL that aggregates listens (e.g. `MAX(listen.listened_at_ms) AS last_listened_at`, listen counts) must filter soft-deleted listens: include `AND listen.deleted_at_ms IS NULL` in the join. The unknown-listens sentinel is `UNKNOWN_LISTENS_FLAG = -1L` (`data/database/src/commonMain/kotlin/ly/david/musicsearch/data/database/Constants.kt`).
+
+## Applying bulk edits to .sq files
+
+Apply bulk/mechanical edits via assertion-checked scripts (e.g. `python3`): count occurrences of the target text before and after replacing, and assert the expected count. Raw string replacement has produced duplicate-column bugs before. After editing, regenerate (`./gradlew data:database:generateSqlDelightInterface`) and grep the generated output to confirm the change landed as expected (e.g. `grep -c "last_listened_at" data/database/build/generated/sqldelight/code/Database/commonMain/lydavidmusicsearchdatadatabase/ReleaseQueries.kt`).
