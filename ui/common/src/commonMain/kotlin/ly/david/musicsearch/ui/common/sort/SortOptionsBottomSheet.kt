@@ -249,6 +249,9 @@ private fun ReleaseSortOption.getLabelRes(): StringResource {
 
         ReleaseSortOption.CompleteListensAscending -> Res.string.leastCompleteListened
         ReleaseSortOption.CompleteListensDescending -> Res.string.mostCompleteListened
+
+        ReleaseSortOption.LastListenedAscending -> Res.string.leastRecentlyListened
+        ReleaseSortOption.LastListenedDescending -> Res.string.mostRecentlyListened
     }
 }
 

@@ -209,6 +209,8 @@ private fun ListItemUi(
             ReleaseListItem(
                 release = listItemModel,
                 filterText = filterText,
+                now = Clock.System.now(),
+                showLastListenedPeriod = false,
                 boldUnvisited = boldUnvisited,
                 onEditCollectionClick = onEditCollectionClick,
                 onClick = {

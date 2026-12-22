@@ -9,6 +9,7 @@ import ly.david.musicsearch.shared.domain.listitem.ListItemModel
 import ly.david.musicsearch.shared.domain.sort.ArtistSortOption
 import ly.david.musicsearch.shared.domain.sort.RecordingSortOption
 import ly.david.musicsearch.shared.domain.sort.ReleaseGroupSortOption
+import ly.david.musicsearch.shared.domain.sort.ReleaseSortOption
 import ly.david.musicsearch.ui.common.list.AllEntitiesListUiState
 import ly.david.musicsearch.ui.common.topappbar.Tab
 
@@ -18,6 +19,8 @@ data class EntitiesPagingListUiState(
     override val totalCount: Int = 0,
     override val filteredCount: Int = 0,
     val showMoreInfo: Boolean = true,
+    // change rest to use showLastListenedPeriod
+    val showLastListenedPeriod: Boolean = false,
     val showType: Boolean = true,
 ) : FilteredCount
 
@@ -107,10 +110,15 @@ fun AllEntitiesListUiState.toEntitiesPagingListUiState(
     }
 
     Tab.RELEASES -> {
+        val listFilters = this.releasesListUiState.listFilters as ListFilters.Releases
         EntitiesPagingListUiState(
             lazyPagingItems = entitiesLazyPagingItems.releasesLazyPagingItems,
             lazyListState = this.releasesListUiState.lazyListState,
-            showMoreInfo = (this.releasesListUiState.listFilters as ListFilters.Releases).showMoreInfo,
+            showMoreInfo = listFilters.showMoreInfo,
+            showLastListenedPeriod = listFilters.sortOption in setOf(
+                ReleaseSortOption.LastListenedAscending,
+                ReleaseSortOption.LastListenedDescending,
+            ),
             totalCount = this.releasesListUiState.totalCount,
             filteredCount = this.releasesListUiState.filteredCount,
         )

@@ -293,7 +293,8 @@ SELECT
   aliases.alias_names,
   aliases.alias_locales,
   CAST(NULL AS INTEGER) AS listen_count,
-  0 AS complete_listen_count
+  0 AS complete_listen_count,
+  CAST(NULL AS INTEGER) AS last_listened_at
 FROM search_result sr
 INNER JOIN `release` ON sr.entity_id = `release`.id
 LEFT JOIN artist_credit_entity acr ON acr.entity_id = `release`.id
