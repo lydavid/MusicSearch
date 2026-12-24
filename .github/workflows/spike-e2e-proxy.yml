@@ -1,0 +1,214 @@
+name: Spike E2E Proxy
+
+# Throwaway spike to validate the mitmproxy E2E plan before committing to it:
+# 1. Does `adb root` + `adb remount` work on the emulator image used by test-e2e.yml?
+# 2. Can the mitmproxy CA be installed as a system CA and trusted by the debug app?
+# 3. Does the app honor the system proxy (OkHttp -> ProxySelector.getDefault())?
+# 4. Does a stubbed MusicBrainz artist-search response render in the app UI?
+#
+# The whole spike lives in this one file (addon + Maestro flow are inlined as
+# heredocs) so it can be deleted with `git rm` once validated or abandoned.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  spike:
+    timeout-minutes: 40
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: nschloe/action-cached-lfs-checkout@385a8ecc719e50b8c71af6ab01a624b486b7c3bc # v1
+        with:
+          token: ${{ secrets.PAT }}
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: true
+
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Setup
+        id: setup
+        uses: ./.github/actions/setup
+
+      - name: Install Maestro
+        run: curl -Ls "https://get.maestro.mobile.dev" | bash
+
+      - name: Install mitmproxy
+        run: |
+          pipx install mitmproxy || {
+            python3 -m pip install --user --break-system-packages mitmproxy
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          }
+          mitmdump --version
+          # Smoke test: make sure mitmdump actually starts and listens.
+          (mitmdump --listen-port 18080 > /tmp/smoke.log 2>&1 & echo $! > /tmp/smoke.pid)
+          sleep 5
+          if nc -z 127.0.0.1 18080; then
+            echo "SMOKE_OK"
+          else
+            echo "SMOKE_FAIL"
+            cat /tmp/smoke.log
+            exit 1
+          fi
+          kill "$(cat /tmp/smoke.pid)" || true
+
+      - name: Write spike addon and Maestro flow
+        run: |
+          mkdir -p spike .maestro/spike
+          cat > spike/addon.py <<'EOF'
+          """Stub the MusicBrainz artist-search endpoint; pass through everything else.
+
+          Mirrors the design of the planned record/serve addon: match on host +
+          exact path, short-circuit with flow.response in the request hook (no
+          upstream hit), log misses.
+          """
+
+          import json
+
+          from mitmproxy import ctx
+          from mitmproxy import http
+
+          STUB_SEARCH_PATH = "/ws/2/artist"
+          SPIKE_ARTIST_ID = "11111111-2222-4444-8888-999999999999"
+
+          STUB_RESPONSE = json.dumps(
+              {
+                  "count": 1,
+                  "offset": 0,
+                  "artists": [
+                      {
+                          "id": SPIKE_ARTIST_ID,
+                          "name": "Spike Artist Stub",
+                          "sort-name": "Spike, Artist Stub",
+                          "disambiguation": "e2e spike stub",
+                          "type": "Group",
+                          "country": "JP",
+                          "life-span": {"begin": "2018-01-01", "ended": False},
+                      }
+                  ],
+              }
+          ).encode()
+
+
+          def request(flow: http.HTTPFlow) -> None:
+              path = flow.request.path.split("?", 1)[0]
+              if flow.request.pretty_host == "musicbrainz.org" and path == STUB_SEARCH_PATH:
+                  ctx.log.warn(f"STUB HIT {flow.request.method} {flow.request.url}")
+                  flow.response = http.Response.make(
+                      200,
+                      STUB_RESPONSE,
+                      {"Content-Type": "application/json; charset=utf-8"},
+                  )
+              else:
+                  ctx.log.info(f"PASS {flow.request.method} {flow.request.url}")
+          EOF
+          cat > .maestro/spike/search-stub.yml <<'EOF'
+          appId: io.github.lydavid.musicsearch.debug
+          ---
+          - launchApp
+          - assertVisible: "Search MusicBrainz"
+          - tapOn:
+              text: "Search"
+              index: 0
+          - inputText: "spike-unique-query-zzz"
+          - assertVisible: "Spike Artist Stub"
+          EOF
+          cat spike/addon.py
+          cat .maestro/spike/search-stub.yml
+
+      - name: Install app on emulator, run spike flow through mitmproxy
+        id: test
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_3a
+          emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -writable-system
+          disable-animations: true
+          sdcard-path-or-size: 100M
+          script: |
+            set -x
+            mkdir -p spike
+
+            # 1. Start mitmproxy with the spike addon.
+            mitmdump --listen-port 8080 -s spike/addon.py > spike/mitmdump.log 2>&1 &
+            MITM_PID=$!
+            for _ in $(seq 1 30); do
+              nc -z 127.0.0.1 8080 2>/dev/null && break
+              sleep 1
+            done
+            if nc -z 127.0.0.1 8080 2>/dev/null; then
+              echo "MITMPROXY_LISTENING=yes"
+            else
+              echo "MITMPROXY_LISTENING=no"
+            fi
+
+            # 2. Root the emulator, remount /system, install the mitmproxy CA.
+            echo "=== ADB ROOT ==="
+            adb root || echo "ADB_ROOT_FAILED"
+            sleep 3
+            adb wait-for-device
+            echo "=== ADB REMOUNT ==="
+            adb remount || echo "ADB_REMOUNT_FAILED"
+            HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
+            echo "CA_HASH=$HASH"
+            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED"
+            if ! adb shell "ls /system/etc/security/cacerts/$HASH.0" > /dev/null 2>&1; then
+              echo "=== CA missing after first push; trying reboot + remount dance ==="
+              adb reboot || true
+              adb wait-for-device
+              adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+              adb root || true
+              sleep 3
+              adb wait-for-device
+              adb remount || true
+              adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
+            fi
+            adb shell "ls -la /system/etc/security/cacerts/$HASH.0" || echo "CA_NOT_VISIBLE"
+
+            # 3. Point the emulator at the proxy (10.0.2.2 = host loopback).
+            adb shell settings put global http_proxy 10.0.2.2:8080
+            echo "HTTP_PROXY=$(adb shell settings get global http_proxy)"
+
+            # 4. Install the app and run the spike flow.
+            STATUS=0
+            ./gradlew installFDroidDebug || STATUS=$?
+            if [ "$STATUS" -eq 0 ]; then
+              "$HOME/.maestro/bin/maestro" test .maestro/spike || STATUS=$?
+            fi
+
+            # 5. Diagnostics (always collected, even on failure).
+            echo "=== STATUS=$STATUS ==="
+            echo "HTTP_PROXY_AFTER=$(adb shell settings get global http_proxy)"
+            adb logcat -d > spike/logcat-full.txt || true
+            grep -iE "ssl|handshake|x509|certificate" spike/logcat-full.txt | head -200 > spike/logcat-tls.txt || true
+            kill "$MITM_PID" 2>/dev/null || true
+            echo "=== MITMDUMP LOG ==="
+            cat spike/mitmdump.log
+            echo "=== STUB HITS ==="
+            grep -c "STUB HIT" spike/mitmdump.log || true
+            echo "=== TLS-RELATED LOGCAT ==="
+            cat spike/logcat-tls.txt
+            exit "$STATUS"
+
+      - name: Save spike artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: spike_e2e_proxy_outputs
+          path: |
+            spike/
+            .maestro/tests/
