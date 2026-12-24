@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.141.1](https://github.com/lydavid/MusicSearch/compare/v1.141.0...v1.141.1) (2026-12-24)
+
+### Bug Fixes
+
+* run each search once instead of once per earlier query ([2bd70dd](https://github.com/lydavid/MusicSearch/commit/2bd70dd51444c052d9fafd7612312300482ddce7))
+
 ## [1.141.0](https://github.com/lydavid/MusicSearch/compare/v1.140.0...v1.141.0) (2026-12-17)
 
 ### Bug Fixes
