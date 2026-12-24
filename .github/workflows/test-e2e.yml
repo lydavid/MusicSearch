@@ -74,8 +74,8 @@ jobs:
             export E2E_MODE=serve
             export E2E_MB_HOST=musicbrainz.org
             export E2E_RESPONSES_DIR=.maestro/responses
-            mkdir -p spike
-            mitmdump --listen-port 8080 -s .maestro/mitm/addon.py > spike/mitmdump.log 2>&1 &
+            mkdir -p mitm
+            mitmdump --listen-port 8080 -s .maestro/mitm/addon.py > mitm/mitmdump.log 2>&1 &
             MITM_PID=$!
             for _ in $(seq 1 30); do
               if nc -z 127.0.0.1 8080 2>/dev/null; then break; fi
@@ -122,7 +122,7 @@ jobs:
             # the proxy is best-effort only.
             adb shell settings put global http_proxy :0 || true
             kill "$MITM_PID" 2>/dev/null || true
-            cp spike/mitmdump.log mitmdump.log || true
+            cp mitm/mitmdump.log mitmdump.log || true
             echo "=== STUB HITS ===" && (grep -c "STUB HIT" mitmdump.log || true)
             echo "=== MISSES ===" && (grep -c "MISS" mitmdump.log || true)
             exit "$STATUS"
