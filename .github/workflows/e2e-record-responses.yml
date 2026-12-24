@@ -81,10 +81,10 @@ jobs:
             mitmdump --listen-port 8080 -s .maestro/mitm/addon.py > spike/mitmdump.log 2>&1 &
             MITM_PID=$!
             for _ in $(seq 1 30); do
-              nc -z 127.0.0.1 8080 2>/dev/null && break
+              if nc -z 127.0.0.1 8080 2>/dev/null; then break; fi
               sleep 1
             done
-            nc -z 127.0.0.1 8080 2>/dev/null && echo "MITMPROXY_LISTENING=yes" || echo "MITMPROXY_LISTENING=no"
+            if nc -z 127.0.0.1 8080 2>/dev/null; then echo "MITMPROXY_LISTENING=yes"; else echo "MITMPROXY_LISTENING=no"; fi
 
             # 2. Root, remount /system, install the mitmproxy CA as a system CA.
             adb root || echo "ADB_ROOT_FAILED"
