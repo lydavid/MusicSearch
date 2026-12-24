@@ -28,6 +28,10 @@
 -dontwarn org.openjsse.**
 -dontwarn org.slf4j.**
 
+# kotlinx-datetime's JvmTimeZone.toString() references java.time.zone.ZoneRulesProvider,
+# which doesn't exist on API < 26. The reference is only used in toString().
+-dontwarn java.time.zone.ZoneRulesProvider
+
 # With R8 full mode generic signatures are stripped for classes that are not
 # kept. Suspend functions are wrapped in continuations where the type argument
 # is used.
