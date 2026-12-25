@@ -1285,6 +1285,7 @@ stable class ly.david.musicsearch.shared.domain.search.results.usecase.GetSearch
   runtime val searchResultsRepository: SearchResultsRepository
   runtime val coroutineScope: CoroutineScope
   runtime val _searchQueries: MutableStateFlow<Pair<MusicBrainzEntityType, String>>
+  runtime val searchResults: Flow<PagingData<ListItemModel>>
   <runtime stability> = 
 }
 stable class ly.david.musicsearch.shared.domain.spotify.SpotifyOAuthInfo {
