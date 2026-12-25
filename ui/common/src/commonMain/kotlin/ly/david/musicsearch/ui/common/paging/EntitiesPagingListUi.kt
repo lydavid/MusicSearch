@@ -220,6 +220,8 @@ fun EntitiesPagingListUi(
                     ReleaseListItem(
                         release = listItemModel,
                         filterText = filterText,
+                        now = now,
+                        showLastListenedPeriod = uiState.showLastListenedPeriod,
                         boldUnvisited = boldUnvisited,
                         showMoreInfo = uiState.showMoreInfo,
                         requestForMissingCoverArtUrl = {

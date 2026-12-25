@@ -232,6 +232,11 @@ SELECT
     COALESCE(track_listen_counts.total_listen_count, -1)
   END AS total_listen_count,
   COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count,
+  CASE WHEN :username = '' THEN
+    CAST(NULL AS INTEGER)
+  ELSE
+    track_listen_counts.last_listened_at
+  END AS last_listened_at,
   catalog_info.catalog_numbers
 FROM `release`
 INNER JOIN releases_by_entity ON `release`.id = releases_by_entity.release_id
@@ -269,16 +274,18 @@ LEFT JOIN (
   SELECT
     track_counts.release_id,
     SUM(track_counts.listen_count) AS total_listen_count,
-    MIN(track_counts.listen_count) AS complete_listen_count
+    MIN(track_counts.listen_count) AS complete_listen_count,
+    MAX(track_counts.last_listened_at_ms) AS last_listened_at
   FROM (
     SELECT
       track.id AS track_id,
       medium.release_id AS release_id,
-      COUNT(listen.recording_musicbrainz_id) AS listen_count
+      COUNT(listen.recording_musicbrainz_id) AS listen_count,
+      MAX(listen.listened_at_ms) AS last_listened_at_ms
     FROM track
     INNER JOIN medium ON track.medium_id = medium.id
     INNER JOIN releases_by_entity ON medium.release_id = releases_by_entity.release_id
-    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username
+    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username AND listen.deleted_at_ms IS NULL
     WHERE releases_by_entity.entity_id = :entityId
     GROUP BY track.id
   ) AS track_counts
@@ -323,6 +330,7 @@ ORDER BY
     WHEN 4 THEN `release`.date
     WHEN 6 THEN total_listen_count
     WHEN 8 THEN complete_listen_count
+    WHEN 10 THEN last_listened_at
   END ASC,
   CASE :sortBy
     WHEN 1 THEN releases_by_entity.rowid
@@ -330,6 +338,7 @@ ORDER BY
     WHEN 5 THEN `release`.date
     WHEN 7 THEN total_listen_count
     WHEN 9 THEN complete_listen_count
+    WHEN 11 THEN last_listened_at
   END DESC,
   `release`.date ASC,
   `release`.name ASC
@@ -395,7 +404,12 @@ SELECT
   ELSE
     COALESCE(track_listen_counts.total_listen_count, -1)
   END AS total_listen_count,
-  COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count
+  COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count,
+  CASE WHEN :username = '' THEN
+    CAST(NULL AS INTEGER)
+  ELSE
+    track_listen_counts.last_listened_at
+  END AS last_listened_at
 FROM `release`
 INNER JOIN collection_entity ON `release`.id = collection_entity.entity_id
 LEFT JOIN artist_credit_entity acr ON acr.entity_id = `release`.id
@@ -419,16 +433,18 @@ LEFT JOIN (
   SELECT
     track_counts.release_id,
     SUM(track_counts.listen_count) AS total_listen_count,
-    MIN(track_counts.listen_count) AS complete_listen_count
+    MIN(track_counts.listen_count) AS complete_listen_count,
+    MAX(track_counts.last_listened_at_ms) AS last_listened_at
   FROM (
     SELECT
       track.id AS track_id,
       medium.release_id AS release_id,
-      COUNT(listen.recording_musicbrainz_id) AS listen_count
+      COUNT(listen.recording_musicbrainz_id) AS listen_count,
+      MAX(listen.listened_at_ms) AS last_listened_at_ms
     FROM track
     INNER JOIN medium ON track.medium_id = medium.id
     INNER JOIN collection_entity ON medium.release_id = collection_entity.entity_id
-    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username
+    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username AND listen.deleted_at_ms IS NULL
     WHERE collection_entity.id = :collectionId
     GROUP BY track.id
   ) AS track_counts
@@ -473,6 +489,7 @@ ORDER BY
     WHEN 4 THEN `release`.date
     WHEN 6 THEN total_listen_count
     WHEN 8 THEN complete_listen_count
+    WHEN 10 THEN last_listened_at
   END ASC,
   CASE :sortBy
     WHEN 1 THEN collection_entity.rowid
@@ -480,6 +497,7 @@ ORDER BY
     WHEN 5 THEN `release`.date
     WHEN 7 THEN total_listen_count
     WHEN 9 THEN complete_listen_count
+    WHEN 11 THEN last_listened_at
   END DESC,
   `release`.date ASC,
   `release`.name ASC
@@ -542,7 +560,12 @@ SELECT
   ELSE
     COALESCE(track_listen_counts.total_listen_count, -1)
   END AS total_listen_count, -- should not be named the same as listen_count to prevent name resolution conflicts
-  COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count
+  COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count,
+  CASE WHEN :username = '' THEN
+    CAST(NULL AS INTEGER)
+  ELSE
+    track_listen_counts.last_listened_at
+  END AS last_listened_at
 FROM `release`
 INNER JOIN releases_by_entity ON `release`.id = releases_by_entity.release_id
 LEFT JOIN artist_credit_entity acr ON acr.entity_id = `release`.id
@@ -567,16 +590,18 @@ LEFT JOIN (
   SELECT
     track_counts.release_id,
     SUM(track_counts.listen_count) AS total_listen_count,
-    MIN(track_counts.listen_count) AS complete_listen_count
+    MIN(track_counts.listen_count) AS complete_listen_count,
+    MAX(track_counts.last_listened_at_ms) AS last_listened_at
   FROM (
     SELECT
       track.id AS track_id,
       medium.release_id AS release_id,
-      COUNT(listen.recording_musicbrainz_id) AS listen_count
+      COUNT(listen.recording_musicbrainz_id) AS listen_count,
+      MAX(listen.listened_at_ms) AS last_listened_at_ms
     FROM track
     INNER JOIN medium ON track.medium_id = medium.id
     INNER JOIN releases_by_entity ON medium.release_id = releases_by_entity.release_id
-    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username
+    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username AND listen.deleted_at_ms IS NULL
     WHERE releases_by_entity.entity_id = :entityId
     GROUP BY track.id
   ) AS track_counts
@@ -620,6 +645,7 @@ ORDER BY
     WHEN 4 THEN `release`.date
     WHEN 6 THEN total_listen_count
     WHEN 8 THEN complete_listen_count
+    WHEN 10 THEN last_listened_at
   END ASC,
   CASE :sortBy
     WHEN 1 THEN releases_by_entity.rowid
@@ -627,6 +653,7 @@ ORDER BY
     WHEN 5 THEN `release`.date
     WHEN 7 THEN total_listen_count
     WHEN 9 THEN complete_listen_count
+    WHEN 11 THEN last_listened_at
   END DESC,
   `release`.date ASC,
   `release`.name ASC
@@ -697,7 +724,12 @@ SELECT
   ELSE
     COALESCE(track_listen_counts.total_listen_count, -1)
   END AS total_listen_count,
-  COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count
+  COALESCE(track_listen_counts.complete_listen_count, 0) AS complete_listen_count,
+  CASE WHEN :username = '' THEN
+    CAST(NULL AS INTEGER)
+  ELSE
+    track_listen_counts.last_listened_at
+  END AS last_listened_at
 FROM `release`
 LEFT JOIN artist_credit_entity acr ON acr.entity_id = `release`.id
 LEFT JOIN artist_credit ac ON ac.id = acr.artist_credit_id
@@ -715,15 +747,17 @@ LEFT JOIN (
   SELECT
     track_counts.release_id,
     SUM(track_counts.listen_count) AS total_listen_count,
-    MIN(track_counts.listen_count) AS complete_listen_count
+    MIN(track_counts.listen_count) AS complete_listen_count,
+    MAX(track_counts.last_listened_at_ms) AS last_listened_at
   FROM (
     SELECT
       track.id AS track_id,
       medium.release_id AS release_id,
-      COUNT(listen.recording_musicbrainz_id) AS listen_count
+      COUNT(listen.recording_musicbrainz_id) AS listen_count,
+      MAX(listen.listened_at_ms) AS last_listened_at_ms
     FROM track
     INNER JOIN medium ON track.medium_id = medium.id
-    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username
+    LEFT JOIN listen ON listen.recording_musicbrainz_id = track.recording_id AND listen.username = :username AND listen.deleted_at_ms IS NULL
     GROUP BY track.id
   ) AS track_counts
   GROUP BY track_counts.release_id
@@ -760,6 +794,7 @@ ORDER BY
     WHEN 4 THEN `release`.date
     WHEN 6 THEN total_listen_count
     WHEN 8 THEN complete_listen_count
+    WHEN 10 THEN last_listened_at
   END ASC,
   CASE :sortBy
     WHEN 1 THEN `release`.rowid
@@ -767,6 +802,7 @@ ORDER BY
     WHEN 5 THEN `release`.date
     WHEN 7 THEN total_listen_count
     WHEN 9 THEN complete_listen_count
+    WHEN 11 THEN last_listened_at
   END DESC,
   `release`.date ASC,
   `release`.name ASC

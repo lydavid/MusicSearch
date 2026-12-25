@@ -68,6 +68,7 @@ import ly.david.musicsearch.data.repository.helpers.TestReleasesListRepository
 import ly.david.musicsearch.data.repository.helpers.testDateTimeInThePast
 import ly.david.musicsearch.data.repository.helpers.testFilter
 import ly.david.musicsearch.data.repository.helpers.testListens
+import ly.david.musicsearch.data.repository.helpers.track2ListenedAtMs
 import ly.david.musicsearch.shared.domain.BrowseMethod
 import ly.david.musicsearch.shared.domain.artist.ArtistCreditUiModel
 import ly.david.musicsearch.shared.domain.coroutine.CoroutineDispatchers
@@ -1925,6 +1926,73 @@ class ReleasesListRepositoryImplTest :
                             listenCount = 2,
                             completeListenCount = 0,
                         ),
+                        lastListenedAtMs = track2ListenedAtMs,
+                        visited = true,
+                    ),
+                    persona3ReloadOriginalSoundtrackReleaseListItemModel.copy(
+                        listenState = ReleaseListItemModel.ListenState.Unknown,
+                    ),
+                ),
+                this,
+            )
+        }
+
+        // sort by least recently listened: the release without listens comes first
+        releasesListRepository.observeReleases(
+            browseMethod = BrowseMethod.ByEntity(
+                entityId = entityId,
+                entityType = entityType,
+            ),
+            listFilters = ListFilters.Releases(
+                sortOption = ReleaseSortOption.LastListenedAscending,
+            ),
+            now = testDateTimeInThePast,
+        ).asSnapshot().run {
+            assertEquals(
+                listOf(
+                    persona3ReloadOriginalSoundtrackReleaseListItemModel.copy(
+                        listenState = ReleaseListItemModel.ListenState.Unknown,
+                    ),
+                    persona3ReloadSoundtrackAigisReleaseListItemModel.copy(
+                        imageMetadata = ImageMetadata.InternetArchive(
+                            imageId = ImageId(2),
+                            rawThumbnailUrl = "coverartarchive.org/release/0d516a93-061e-4a27-9cf7-f36e3a96f888/40524230813-250",
+                        ),
+                        listenState = ReleaseListItemModel.ListenState.Known(
+                            listenCount = 2,
+                            completeListenCount = 0,
+                        ),
+                        lastListenedAtMs = track2ListenedAtMs,
+                        visited = true,
+                    ),
+                ),
+                this,
+            )
+        }
+
+        // sort by most recently listened: the release without listens comes last
+        releasesListRepository.observeReleases(
+            browseMethod = BrowseMethod.ByEntity(
+                entityId = entityId,
+                entityType = entityType,
+            ),
+            listFilters = ListFilters.Releases(
+                sortOption = ReleaseSortOption.LastListenedDescending,
+            ),
+            now = testDateTimeInThePast,
+        ).asSnapshot().run {
+            assertEquals(
+                listOf(
+                    persona3ReloadSoundtrackAigisReleaseListItemModel.copy(
+                        imageMetadata = ImageMetadata.InternetArchive(
+                            imageId = ImageId(2),
+                            rawThumbnailUrl = "coverartarchive.org/release/0d516a93-061e-4a27-9cf7-f36e3a96f888/40524230813-250",
+                        ),
+                        listenState = ReleaseListItemModel.ListenState.Known(
+                            listenCount = 2,
+                            completeListenCount = 0,
+                        ),
+                        lastListenedAtMs = track2ListenedAtMs,
                         visited = true,
                     ),
                     persona3ReloadOriginalSoundtrackReleaseListItemModel.copy(

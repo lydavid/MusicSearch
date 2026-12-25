@@ -31,6 +31,7 @@ internal fun mapToReleaseListItemModel(
     aliasLocales: String?,
     listenCount: Long?,
     completeListenCount: Long,
+    lastListenedAtMs: Long?,
 ) = ReleaseListItemModel(
     id = id,
     name = name,
@@ -61,6 +62,7 @@ internal fun mapToReleaseListItemModel(
         listenCount = listenCount,
         completeListenCount = completeListenCount,
     ),
+    lastListenedAtMs = lastListenedAtMs,
 )
 
 /**
@@ -91,6 +93,7 @@ internal fun mapToReleaseListItemModel(
     aliasLocales: String?,
     listenCount: Long?,
     completeListenCount: Long,
+    lastListenedAtMs: Long?,
     catalogNumber: String?,
 ) = ReleaseListItemModel(
     id = id,
@@ -123,6 +126,7 @@ internal fun mapToReleaseListItemModel(
         listenCount = listenCount,
         completeListenCount = completeListenCount,
     ),
+    lastListenedAtMs = lastListenedAtMs,
 )
 
 private fun toListenState(

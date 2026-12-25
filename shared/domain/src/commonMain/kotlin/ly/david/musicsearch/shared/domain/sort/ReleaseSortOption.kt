@@ -12,4 +12,6 @@ enum class ReleaseSortOption(val order: Int) : SortableOption {
     ListensDescending(7),
     CompleteListensAscending(8),
     CompleteListensDescending(9),
+    LastListenedAscending(10),
+    LastListenedDescending(11),
 }

@@ -9,6 +9,7 @@ import ly.david.musicsearch.shared.domain.image.ImageMetadata
 import ly.david.musicsearch.shared.domain.listitem.ReleaseListItemModel
 import ly.david.musicsearch.test.image.InitializeFakeImageLoader
 import ly.david.musicsearch.ui.common.preview.PreviewWithTransitionAndOverlays
+import kotlin.time.Instant
 
 @PreviewLightDark
 @Composable
@@ -20,6 +21,8 @@ internal fun PreviewReleaseListItem() {
                 name = "Release title",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -36,6 +39,8 @@ internal fun PreviewReleaseListItemDisambiguation() {
                 disambiguation = "Disambiguation text",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -53,6 +58,8 @@ internal fun PreviewReleaseListItemDisambiguationCountry() {
                 countryCode = "US",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -69,6 +76,8 @@ internal fun PreviewReleaseListItemCountry() {
                 countryCode = "CA",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -88,6 +97,8 @@ internal fun PreviewReleaseListItemDateCountryFormatsTracks() {
                 formattedTracks = "15 + 8 + 24",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -105,6 +116,8 @@ internal fun PreviewReleaseListItemCountryDate() {
                 countryCode = "NL",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -122,6 +135,8 @@ internal fun PreviewReleaseListItemDateArtistCredits() {
                 formattedArtistCredits = "Some artist feat. Other artist",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -140,6 +155,8 @@ internal fun PreviewReleaseListItemMultipleCountries() {
                 releaseCountryCount = 3,
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -160,6 +177,8 @@ internal fun PreviewReleaseListItemShowLessInfo() {
                 formattedTracks = "15 + 8 + 24",
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = false,
         )
     }
@@ -190,6 +209,8 @@ internal fun PreviewReleaseListItemCatalog() {
         ReleaseListItem(
             release = release,
             filterText = "ty",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -204,6 +225,8 @@ internal fun PreviewReleaseListItemVisited() {
                 visited = true,
             ),
             filterText = "0",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -220,8 +243,11 @@ internal fun PreviewReleaseListItemWithListens() {
                     listenCount = 23,
                     completeListenCount = 1,
                 ),
+                lastListenedAtMs = 1783121497000,
             ),
             filterText = "JP",
+            now = Instant.parse("2026-12-21T00:00:00Z"),
+            showLastListenedPeriod = true,
             showMoreInfo = true,
         )
     }
@@ -237,6 +263,8 @@ internal fun PreviewReleaseListItemWithUnknownNumberOfListens() {
                 listenState = ReleaseListItemModel.ListenState.Unknown,
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
@@ -257,6 +285,8 @@ internal fun PreviewReleaseListItemWithCoverArt() {
                 ),
             ),
             filterText = "",
+            now = Instant.parse("1970-01-01T00:00:00Z"),
+            showLastListenedPeriod = false,
             showMoreInfo = true,
         )
     }
