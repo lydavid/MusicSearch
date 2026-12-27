@@ -1,0 +1,2 @@
+
+* run each search once instead of once per earlier query

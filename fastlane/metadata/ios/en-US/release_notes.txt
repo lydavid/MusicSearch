@@ -1,6 +1,2 @@
 
-* resolve intermittent crash when linking or refreshing listen metadata
-
-### Features
-
-* support filtering lists by Wikipedia extract
+* run each search once instead of once per earlier query
