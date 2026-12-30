@@ -172,6 +172,9 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Install bundle
+        run: bundle install --force
+
       # This step may fail if we rerun because we have already uploaded this version
       # so subsequent steps should always run
       - name: Publish build to Google Play
