@@ -1,4 +1,29 @@
 {
-  "version": 1,
-  "responses": {}
+  "responses": {
+    "/ws/2/artist?limit=100&offset=0&query=zutomay": {
+      "file": "ws-2-artist-b748da0b.json",
+      "recordedAt": "2026-12-31T17:20:07Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/artist?query=zutomay&limit=100&offset=0"
+    },
+    "/ws/2/artist?limit=100&offset=0&query=zutomayo": {
+      "file": "ws-2-artist-74e8df20.json",
+      "recordedAt": "2026-12-31T17:20:03Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/artist?query=zutomayo&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f625d": {
+      "file": "ws-2-release-646a0651.json",
+      "recordedAt": "2026-12-31T17:18:02Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f625d&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f625d5": {
+      "file": "ws-2-release-24104276.json",
+      "recordedAt": "2026-12-31T17:17:59Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f625d5&limit=100&offset=0"
+    }
+  },
+  "version": 1
 }
