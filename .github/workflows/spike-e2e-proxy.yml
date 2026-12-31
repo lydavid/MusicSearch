@@ -126,8 +126,78 @@ jobs:
           - inputText: "spike-unique-query-zzz"
           - assertVisible: "Spike Artist Stub"
           EOF
+          cat > spike/run-spike.sh <<'SCRIPT'
+          #!/usr/bin/env bash
+          # NOTE: reactivecircus/android-emulator-runner executes each LINE of the
+          # `script:` input as a separate `/usr/bin/sh -c` invocation, so multi-line
+          # constructs (loops, $!, if blocks) must live in a script file instead.
+          set -x
+
+          # 1. Start mitmproxy with the spike addon.
+          mitmdump --listen-port 8080 -s spike/addon.py > spike/mitmdump.log 2>&1 &
+          MITM_PID=$!
+          for _ in $(seq 1 30); do
+            nc -z 127.0.0.1 8080 2>/dev/null && break
+            sleep 1
+          done
+          if nc -z 127.0.0.1 8080 2>/dev/null; then
+            echo "MITMPROXY_LISTENING=yes"
+          else
+            echo "MITMPROXY_LISTENING=no"
+          fi
+
+          # 2. Root the emulator, remount /system, install the mitmproxy CA.
+          echo "=== ADB ROOT ==="
+          adb root || echo "ADB_ROOT_FAILED"
+          sleep 3
+          adb wait-for-device
+          echo "=== ADB REMOUNT ==="
+          adb remount || echo "ADB_REMOUNT_FAILED"
+          HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
+          echo "CA_HASH=$HASH"
+          adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED"
+          if ! adb shell "ls /system/etc/security/cacerts/$HASH.0" > /dev/null 2>&1; then
+            echo "=== CA missing after first push; trying reboot + remount dance ==="
+            adb reboot || true
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            adb root || true
+            sleep 3
+            adb wait-for-device
+            adb remount || true
+            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
+          fi
+          adb shell "ls -la /system/etc/security/cacerts/$HASH.0" || echo "CA_NOT_VISIBLE"
+
+          # 3. Point the emulator at the proxy (10.0.2.2 = host loopback).
+          adb shell settings put global http_proxy 10.0.2.2:8080
+          echo "HTTP_PROXY=$(adb shell settings get global http_proxy)"
+
+          # 4. Install the app and run the spike flow.
+          STATUS=0
+          ./gradlew installFDroidDebug || STATUS=$?
+          if [ "$STATUS" -eq 0 ]; then
+            "$HOME/.maestro/bin/maestro" test .maestro/spike || STATUS=$?
+          fi
+
+          # 5. Diagnostics (always collected, even on failure).
+          echo "=== STATUS=$STATUS ==="
+          echo "HTTP_PROXY_AFTER=$(adb shell settings get global http_proxy)"
+          adb logcat -d > spike/logcat-full.txt || true
+          grep -iE "ssl|handshake|x509|certificate" spike/logcat-full.txt | head -200 > spike/logcat-tls.txt || true
+          kill "$MITM_PID" 2>/dev/null || true
+          echo "=== MITMDUMP LOG ==="
+          cat spike/mitmdump.log
+          echo "=== STUB HITS ==="
+          grep -c "STUB HIT" spike/mitmdump.log || true
+          echo "=== TLS-RELATED LOGCAT ==="
+          cat spike/logcat-tls.txt
+          exit "$STATUS"
+          SCRIPT
+          chmod +x spike/run-spike.sh
           cat spike/addon.py
           cat .maestro/spike/search-stub.yml
+          cat spike/run-spike.sh
 
       - name: Install app on emulator, run spike flow through mitmproxy
         id: test
@@ -139,70 +209,9 @@ jobs:
           emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -writable-system
           disable-animations: true
           sdcard-path-or-size: 100M
-          script: |
-            set -x
-            mkdir -p spike
-
-            # 1. Start mitmproxy with the spike addon.
-            mitmdump --listen-port 8080 -s spike/addon.py > spike/mitmdump.log 2>&1 &
-            MITM_PID=$!
-            for _ in $(seq 1 30); do
-              nc -z 127.0.0.1 8080 2>/dev/null && break
-              sleep 1
-            done
-            if nc -z 127.0.0.1 8080 2>/dev/null; then
-              echo "MITMPROXY_LISTENING=yes"
-            else
-              echo "MITMPROXY_LISTENING=no"
-            fi
-
-            # 2. Root the emulator, remount /system, install the mitmproxy CA.
-            echo "=== ADB ROOT ==="
-            adb root || echo "ADB_ROOT_FAILED"
-            sleep 3
-            adb wait-for-device
-            echo "=== ADB REMOUNT ==="
-            adb remount || echo "ADB_REMOUNT_FAILED"
-            HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
-            echo "CA_HASH=$HASH"
-            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED"
-            if ! adb shell "ls /system/etc/security/cacerts/$HASH.0" > /dev/null 2>&1; then
-              echo "=== CA missing after first push; trying reboot + remount dance ==="
-              adb reboot || true
-              adb wait-for-device
-              adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
-              adb root || true
-              sleep 3
-              adb wait-for-device
-              adb remount || true
-              adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
-            fi
-            adb shell "ls -la /system/etc/security/cacerts/$HASH.0" || echo "CA_NOT_VISIBLE"
-
-            # 3. Point the emulator at the proxy (10.0.2.2 = host loopback).
-            adb shell settings put global http_proxy 10.0.2.2:8080
-            echo "HTTP_PROXY=$(adb shell settings get global http_proxy)"
-
-            # 4. Install the app and run the spike flow.
-            STATUS=0
-            ./gradlew installFDroidDebug || STATUS=$?
-            if [ "$STATUS" -eq 0 ]; then
-              "$HOME/.maestro/bin/maestro" test .maestro/spike || STATUS=$?
-            fi
-
-            # 5. Diagnostics (always collected, even on failure).
-            echo "=== STATUS=$STATUS ==="
-            echo "HTTP_PROXY_AFTER=$(adb shell settings get global http_proxy)"
-            adb logcat -d > spike/logcat-full.txt || true
-            grep -iE "ssl|handshake|x509|certificate" spike/logcat-full.txt | head -200 > spike/logcat-tls.txt || true
-            kill "$MITM_PID" 2>/dev/null || true
-            echo "=== MITMDUMP LOG ==="
-            cat spike/mitmdump.log
-            echo "=== STUB HITS ==="
-            grep -c "STUB HIT" spike/mitmdump.log || true
-            echo "=== TLS-RELATED LOGCAT ==="
-            cat spike/logcat-tls.txt
-            exit "$STATUS"
+          # Single line on purpose: the runner executes each script line as a
+          # separate `/usr/bin/sh -c`; multi-line bodies must be script files.
+          script: bash spike/run-spike.sh
 
       - name: Save spike artifacts
         if: always()

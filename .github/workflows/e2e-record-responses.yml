@@ -59,6 +59,77 @@ jobs:
           }
           mitmdump --version
 
+      - name: Write E2E record script
+        run: |
+          mkdir -p spike
+          cat > spike/run-record.sh <<'SCRIPT'
+          #!/usr/bin/env bash
+          # NOTE: reactivecircus/android-emulator-runner executes each LINE of the
+          # `script:` input as a separate `/usr/bin/sh -c` invocation, so multi-line
+          # constructs (loops, $!, if blocks) must live in a script file instead.
+          set -x
+          export E2E_MODE=record
+          export E2E_MB_HOST=musicbrainz.org
+          export E2E_RESPONSES_DIR=.maestro/responses
+          mkdir -p spike
+
+          # 1. Start mitmproxy in record mode (pass-through + capture).
+          mitmdump --listen-port 8080 -s .maestro/mitm/addon.py > spike/mitmdump.log 2>&1 &
+          MITM_PID=$!
+          for _ in $(seq 1 30); do
+            if nc -z 127.0.0.1 8080 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if nc -z 127.0.0.1 8080 2>/dev/null; then echo "MITMPROXY_LISTENING=yes"; else echo "MITMPROXY_LISTENING=no"; fi
+
+          # 2. Root, remount /system, install the mitmproxy CA as a system CA.
+          adb root || echo "ADB_ROOT_FAILED"
+          sleep 3
+          adb wait-for-device
+          adb remount || echo "ADB_REMOUNT_FAILED"
+          HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
+          echo "CA_HASH=$HASH"
+          adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED"
+          if ! adb shell "ls /system/etc/security/cacerts/$HASH.0" > /dev/null 2>&1; then
+            echo "=== CA missing; reboot + remount dance ==="
+            adb reboot || true
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            adb root || true
+            sleep 3
+            adb wait-for-device
+            adb remount || true
+            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
+          fi
+          adb shell "ls -la /system/etc/security/cacerts/$HASH.0" || echo "CA_NOT_VISIBLE"
+
+          # 3. Point the emulator at the proxy (10.0.2.2 = host loopback).
+          adb shell settings put global http_proxy 10.0.2.2:8080
+          echo "HTTP_PROXY=$(adb shell settings get global http_proxy)"
+
+          # 4. Install the app and run the real flows (record mode = live + capture).
+          STATUS=0
+          ./gradlew installFDroidDebug || STATUS=$?
+          if [ "$STATUS" -eq 0 ]; then
+            adb shell settings put system show_touches 1
+            adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
+            adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton
+            "$HOME/.maestro/bin/maestro" test .maestro/pr || STATUS=$?
+          fi
+
+          # 5. Diagnostics + clear the proxy so it never leaks into artifacts.
+          echo "=== STATUS=$STATUS ==="
+          adb shell settings put global http_proxy :0
+          adb logcat -d > spike/logcat-full.txt || true
+          kill "$MITM_PID" 2>/dev/null || true
+          echo "=== RECORDED ==="
+          grep -c "RECORDED" spike/mitmdump.log || true
+          echo "=== MISS ==="
+          grep -c "MISS" spike/mitmdump.log || true
+          exit "$STATUS"
+          SCRIPT
+          chmod +x spike/run-record.sh
+
       - name: Record responses through mitmproxy
         id: test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -70,67 +141,9 @@ jobs:
           emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -writable-system
           disable-animations: true
           sdcard-path-or-size: 100M
-          script: |
-            set -x
-            export E2E_MODE=record
-            export E2E_MB_HOST=musicbrainz.org
-            export E2E_RESPONSES_DIR=.maestro/responses
-            mkdir -p spike
-
-            # 1. Start mitmproxy in record mode (pass-through + capture).
-            mitmdump --listen-port 8080 -s .maestro/mitm/addon.py > spike/mitmdump.log 2>&1 &
-            MITM_PID=$!
-            for _ in $(seq 1 30); do
-              if nc -z 127.0.0.1 8080 2>/dev/null; then break; fi
-              sleep 1
-            done
-            if nc -z 127.0.0.1 8080 2>/dev/null; then echo "MITMPROXY_LISTENING=yes"; else echo "MITMPROXY_LISTENING=no"; fi
-
-            # 2. Root, remount /system, install the mitmproxy CA as a system CA.
-            adb root || echo "ADB_ROOT_FAILED"
-            sleep 3
-            adb wait-for-device
-            adb remount || echo "ADB_REMOUNT_FAILED"
-            HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
-            echo "CA_HASH=$HASH"
-            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED"
-            if ! adb shell "ls /system/etc/security/cacerts/$HASH.0" > /dev/null 2>&1; then
-              echo "=== CA missing; reboot + remount dance ==="
-              adb reboot || true
-              adb wait-for-device
-              adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
-              adb root || true
-              sleep 3
-              adb wait-for-device
-              adb remount || true
-              adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
-            fi
-            adb shell "ls -la /system/etc/security/cacerts/$HASH.0" || echo "CA_NOT_VISIBLE"
-
-            # 3. Point the emulator at the proxy (10.0.2.2 = host loopback).
-            adb shell settings put global http_proxy 10.0.2.2:8080
-            echo "HTTP_PROXY=$(adb shell settings get global http_proxy)"
-
-            # 4. Install the app and run the real flows (record mode = live + capture).
-            STATUS=0
-            ./gradlew installFDroidDebug || STATUS=$?
-            if [ "$STATUS" -eq 0 ]; then
-              adb shell settings put system show_touches 1
-              adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
-              adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton
-              "$HOME/.maestro/bin/maestro" test .maestro/pr || STATUS=$?
-            fi
-
-            # 5. Diagnostics + clear the proxy so it never leaks into artifacts.
-            echo "=== STATUS=$STATUS ==="
-            adb shell settings put global http_proxy :0
-            adb logcat -d > spike/logcat-full.txt || true
-            kill "$MITM_PID" 2>/dev/null || true
-            echo "=== RECORDED ==="
-            grep -c "RECORDED" spike/mitmdump.log || true
-            echo "=== MISS ==="
-            grep -c "MISS" spike/mitmdump.log || true
-            exit "$STATUS"
+          # Single line on purpose: the runner executes each script line as a
+          # separate `/usr/bin/sh -c`; multi-line bodies must be script files.
+          script: bash spike/run-record.sh
 
       - name: Upload recorded responses artifact
         if: always()
