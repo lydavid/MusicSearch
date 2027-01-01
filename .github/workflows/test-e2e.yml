@@ -88,19 +88,33 @@ jobs:
           adb wait-for-device
           adb remount || echo "ADB_REMOUNT_FAILED"
           HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
-          adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED"
-          if ! adb shell "ls /system/etc/security/cacerts/$HASH.0" > /dev/null 2>&1; then
-            echo "=== CA missing after first push; reboot + remount dance ==="
+          CERT_DST="/system/etc/security/cacerts/$HASH.0"
+          if adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "$CERT_DST"; then
+            echo "CA_PUSH_OK"
+          else
+            echo "=== CA push failed; reboot + remount dance ==="
             adb reboot || true
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            sleep 10
             adb root || true
             sleep 3
             adb wait-for-device
             adb remount || true
-            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "/system/etc/security/cacerts/$HASH.0" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
+            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "$CERT_DST" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
           fi
-          adb shell "ls -la /system/etc/security/cacerts/$HASH.0" || echo "CA_NOT_VISIBLE"
+          adb shell chmod 644 "$CERT_DST" || true
+          adb shell restorecon "$CERT_DST" 2>/dev/null || true
+          # Reboot so the running system loads the cert into its trust store: the
+          # platform reads /system/etc/security/cacerts at boot, so a cert pushed
+          # after boot sits on disk but is never trusted, and every TLS handshake
+          # from the app fails with "Trust anchor for certification path not found".
+          echo "=== rebooting to apply CA cert ==="
+          adb reboot || true
+          adb wait-for-device
+          adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          sleep 10
+          adb shell "ls -la $CERT_DST" || echo "CA_NOT_VISIBLE"
 
           # Route emulator traffic through mitmproxy (10.0.2.2 = host loopback).
           adb shell settings put global http_proxy 10.0.2.2:8080
@@ -110,6 +124,11 @@ jobs:
           adb shell settings put system show_touches 1
           adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
           adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton
+          # Smoke-test proxy interception from the host: the TLS handshake must
+          # verify against the mitmproxy CA, otherwise interception is broken.
+          echo | openssl s_client -connect musicbrainz.org:443 -proxy 127.0.0.1:8080 \
+            -CAfile "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" 2>/dev/null | grep -q "Verify return code: 0" \
+            && echo "PROXY_SMOKE_OK" || echo "PROXY_SMOKE_FAILED"
           STATUS=0
           $HOME/.maestro/bin/maestro test .maestro/pr || STATUS=$?
           adb logcat -d --pid=$(adb shell pidof -s io.github.lydavid.musicsearch.debug) "*:E" > logcat || true
@@ -120,8 +139,17 @@ jobs:
           adb shell settings put global http_proxy :0 || true
           kill "$MITM_PID" 2>/dev/null || true
           cp mitm/mitmdump.log mitmdump.log || true
-          echo "=== STUB HITS ===" && (grep -c "STUB HIT" mitmdump.log || true)
+          STUB_HITS=$(grep -c "STUB HIT" mitmdump.log || true)
+          echo "=== STUB HITS: $STUB_HITS ==="
+          grep "STUB HIT" mitmdump.log || true
           echo "=== MISSES ===" && (grep -c "MISS" mitmdump.log || true)
+          if [ "$STUB_HITS" -eq 0 ]; then
+            echo "No golden response was ever served: either the emulator did not trust"
+            echo "the proxy CA (TLS handshake fails before any HTTP request) or no"
+            echo "MusicBrainz traffic was made. Failing loudly so this is not mistaken"
+            echo "for a fixture problem."
+            exit 1
+          fi
           exit "$STATUS"
           SCRIPT
           chmod +x mitm/run-e2e.sh

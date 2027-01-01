@@ -7,6 +7,7 @@ appId: io.github.lydavid.musicsearch.debug
 
 - tapOn: "Create a collection"
 - inputText: "Some collection"
+- "hideKeyboard"
 - tapOn: "OK"
 
 - tapOn: "Some collection"

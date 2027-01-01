@@ -8,30 +8,36 @@ appId: io.github.lydavid.musicsearch.debug
       text: "Search"
       index: 0
 - inputText: "reid:18572d3b-b8d6-4ac1-8cda-6951a8f625d5"
+- "hideKeyboard"
 - tapOn: "Mozart Complete Edition"
 
 # Make sure we're on the right release
 - assertVisible: "Barcode: 5028421942513"
 - tapOn: "Tracks"
 
-# After clicking on a track then coming back, collapsed state persists
-- assertVisible: "Symphony No. 1 in E-Flat Major, K. 16: I. Molto allegro ?:??"
+# The release has ~2400 tracks, so give the Tracks tab time to render
+- extendedWaitUntil:
+      visible: 'Symphony No\. 1 in E-Flat Major, K\. 16: I\. Molto allegro (\?:\?\?|[0-9]+:[0-9]+)'
+      timeout: 30000
 - tapOn: "1 · CD"
-- assertNotVisible: "Symphony No. 1 in E-Flat Major, K. 16: I. Molto allegro ?:??"
+- assertNotVisible: 'Symphony No\. 1 in E-Flat Major, K\. 16: I\. Molto allegro (\?:\?\?|[0-9]+:[0-9]+)'
 - tapOn: "2 · CD"
-- tapOn: "Symphony No. 14 in A Major, K. 114: I. Allegro moderato ?:??"
+- tapOn: 'Symphony No\. 14 in A Major, K\. 114: I\. Allegro moderato (\?:\?\?|[0-9]+:[0-9]+)'
 - tapOn: "Back"
-- assertNotVisible: "Symphony No. 1 in E-Flat Major, K. 16: I. Molto allegro ?:??"
+- assertNotVisible: 'Symphony No\. 1 in E-Flat Major, K\. 16: I\. Molto allegro (\?:\?\?|[0-9]+:[0-9]+)'
 
 # When filtering, collapsed medium with a matching track will remain displayed
 - tapOn: "1 · CD"
-- assertVisible: "Symphony No. 1 in E-Flat Major, K. 16: I. Molto allegro ?:??"
+- extendedWaitUntil:
+      visible: 'Symphony No\. 1 in E-Flat Major, K\. 16: I\. Molto allegro (\?:\?\?|[0-9]+:[0-9]+)'
+      timeout: 30000
 - tapOn: "1 · CD"
 - tapOn: "Filter"
 - inputText: "Symphony No. 1 in E-Flat Major, K. 16: I. Molto allegro"
+- "hideKeyboard"
 - tapOn: "1 · CD"
-- assertVisible:
-      text: "Symphony No. 1 in E-Flat Major, K. 16: I. Molto allegro ?:??"
-      index: 1
+- extendedWaitUntil:
+      visible: 'Symphony No\. 1 in E-Flat Major, K\. 16: I\. Molto allegro (\?:\?\?|[0-9]+:[0-9]+)'
+      timeout: 30000
 
 - stopRecording

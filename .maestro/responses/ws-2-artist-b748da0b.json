@@ -1,1 +1,159 @@
-{"created":"2026-12-31T17:19:46.238Z","count":0,"offset":0,"artists":[]}
+{
+  "created": "2026-12-31T17:19:46.238Z",
+  "count": 2,
+  "offset": 0,
+  "artists": [
+    {
+      "id": "14d2a235-30e2-489f-b490-f9dc7d2c0861",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 100,
+      "name": "ずっと真夜中でいいのに。",
+      "sort-name": "Zutto Mayonaka De Iinoni.",
+      "country": "JP",
+      "area": {
+        "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+        "name": "Japan",
+        "sort-name": "Japan",
+        "life-span": {
+          "ended": null
+        }
+      },
+      "disambiguation": "Japanese pop band",
+      "isnis": [
+        "0000000478355979"
+      ],
+      "life-span": {
+        "begin": "2018",
+        "ended": null
+      },
+      "aliases": [
+        {
+          "sort-name": "즛토마요",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+          "name": "즛토마요",
+          "locale": "ko",
+          "type": "Artist name",
+          "primary": null,
+          "begin-date": null,
+          "end-date": null
+        },
+        {
+          "sort-name": "계속 한밤중이면 좋을 텐데.",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+          "name": "계속 한밤중이면 좋을 텐데.",
+          "locale": "ko",
+          "type": "Artist name",
+          "primary": true,
+          "begin-date": null,
+          "end-date": null
+        },
+        {
+          "sort-name": "ZTMY",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+          "name": "ZTMY",
+          "locale": "en",
+          "type": "Artist name",
+          "primary": null,
+          "begin-date": null,
+          "end-date": null
+        },
+        {
+          "sort-name": "ZUTOMAYO",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+          "name": "ZUTOMAYO",
+          "locale": "en",
+          "type": "Artist name",
+          "primary": true,
+          "begin-date": null,
+          "end-date": null
+        },
+        {
+          "sort-name": "Zutto Mayonaka de Ii no ni.",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+          "name": "Zutto Mayonaka de Ii no ni.",
+          "locale": "en",
+          "type": "Artist name",
+          "primary": null,
+          "begin-date": null,
+          "end-date": null
+        },
+        {
+          "sort-name": "ずとまよ",
+          "name": "ずとまよ",
+          "locale": "ja",
+          "type": null,
+          "primary": null,
+          "begin-date": null,
+          "end-date": null
+        }
+      ],
+      "tags": [
+        {
+          "count": 5,
+          "name": "j-pop"
+        },
+        {
+          "count": 0,
+          "name": "j-rock"
+        },
+        {
+          "count": 2,
+          "name": "indie pop"
+        },
+        {
+          "count": 1,
+          "name": "yakousei"
+        }
+      ]
+    },
+    {
+      "id": "8204ee90-3bf4-4c45-be0c-d460bc02199c",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 63,
+      "name": "スパイシーズ",
+      "sort-name": "Spicies",
+      "country": "JP",
+      "area": {
+        "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+        "name": "Japan",
+        "sort-name": "Japan",
+        "life-span": {
+          "ended": null
+        }
+      },
+      "begin-area": {
+        "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+        "name": "Japan",
+        "sort-name": "Japan",
+        "life-span": {
+          "ended": null
+        }
+      },
+      "disambiguation": "ACAne of ZUTOMAYO x Open Reel Ensemble",
+      "life-span": {
+        "begin": "2023",
+        "ended": null
+      },
+      "aliases": [
+        {
+          "sort-name": "Spicies",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+          "name": "Spicies",
+          "locale": "en",
+          "type": "Artist name",
+          "primary": true,
+          "begin-date": null,
+          "end-date": null
+        }
+      ]
+    }
+  ]
+}

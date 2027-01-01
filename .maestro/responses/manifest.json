@@ -1,5 +1,11 @@
 {
   "responses": {
+    "/ws/2/artist/14d2a235-30e2-489f-b490-f9dc7d2c0861?fmt=json&inc=url-rels%2Baliases%2Btags%2Bgenres": {
+      "file": "ws-2-artist-14d2a235-30e2-489f-b490-f9dc7d2c0861-62281d9d.json",
+      "recordedAt": "2027-01-01T01:32:43Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/artist/14d2a235-30e2-489f-b490-f9dc7d2c0861?inc=url-rels%2Baliases%2Btags%2Bgenres&fmt=json"
+    },
     "/ws/2/artist?limit=100&offset=0&query=zutomay": {
       "file": "ws-2-artist-b748da0b.json",
       "recordedAt": "2026-12-31T17:20:07Z",
@@ -12,6 +18,96 @@
       "status": 200,
       "url": "https://musicbrainz.org/ws/2/artist?query=zutomayo&limit=100&offset=0"
     },
+    "/ws/2/recording/c83ecf59-1ba6-45da-96c7-173d01d60251?inc=url-rels%2Baliases%2Btags%2Bgenres%2Bartist-credits%2Bisrcs": {
+      "file": "ws-2-recording-c83ecf59-1ba6-45da-96c7-173d01d60251-7547808a.json",
+      "recordedAt": "2027-01-01T01:50:47Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/recording/c83ecf59-1ba6-45da-96c7-173d01d60251?inc=url-rels%2Baliases%2Btags%2Bgenres%2Bartist-credits%2Bisrcs"
+    },
+    "/ws/2/release-group?artist=14d2a235-30e2-489f-b490-f9dc7d2c0861&inc=artist-credits%2Baliases&limit=100&offset=0": {
+      "file": "ws-2-release-group-d6c796f4.json",
+      "recordedAt": "2027-01-01T01:33:33Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release-group?artist=14d2a235-30e2-489f-b490-f9dc7d2c0861&limit=100&offset=0&inc=artist-credits%2Baliases"
+    },
+    "/ws/2/release/18572d3b-b8d6-4ac1-8cda-6951a8f625d5?inc=url-rels%2Baliases%2Btags%2Bgenres%2Bartist-credits%2Blabels%2Brecordings%2Brelease-groups%2Bisrcs": {
+      "file": "ws-2-release-18572d3b-b8d6-4ac1-8cda-6951a8f625d5-90b2c522.json",
+      "recordedAt": "2027-01-01T01:30:32Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release/18572d3b-b8d6-4ac1-8cda-6951a8f625d5?inc=url-rels%2Baliases%2Btags%2Bgenres%2Bartist-credits%2Blabels%2Brecordings%2Brelease-groups%2Bisrcs"
+    },
+    "/ws/2/release?artist=14d2a235-30e2-489f-b490-f9dc7d2c0861&inc=artist-credits%2Baliases&limit=100&offset=0": {
+      "file": "ws-2-release-8d917259.json",
+      "recordedAt": "2027-01-01T01:33:48Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?artist=14d2a235-30e2-489f-b490-f9dc7d2c0861&limit=100&offset=0&inc=artist-credits%2Baliases"
+    },
+    "/ws/2/release?artist=14d2a235-30e2-489f-b490-f9dc7d2c0861&inc=artist-credits%2Baliases&limit=100&offset=100": {
+      "file": "ws-2-release-90124138.json",
+      "recordedAt": "2027-01-01T01:33:50Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?artist=14d2a235-30e2-489f-b490-f9dc7d2c0861&limit=100&offset=100&inc=artist-credits%2Baliases"
+    },
+    "/ws/2/release?limit=100&offset=0&query=r": {
+      "file": "ws-2-release-fc63b3f0.json",
+      "recordedAt": "2027-01-01T00:09:12Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=r&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=re": {
+      "file": "ws-2-release-77750a40.json",
+      "recordedAt": "2027-01-01T01:50:18Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=re&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=rei": {
+      "file": "ws-2-release-625a7673.json",
+      "recordedAt": "2027-01-01T01:30:17Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=rei&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid": {
+      "file": "ws-2-release-a90a58a0.json",
+      "recordedAt": "2027-01-01T01:50:18Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d": {
+      "file": "ws-2-release-b3c40aa0.json",
+      "recordedAt": "2027-01-01T02:01:40Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-": {
+      "file": "ws-2-release-a21e6011.json",
+      "recordedAt": "2027-01-01T02:01:40Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-6": {
+      "file": "ws-2-release-2c9dd930.json",
+      "recordedAt": "2026-12-31T23:17:05Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-6&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-69": {
+      "file": "ws-2-release-791cc939.json",
+      "recordedAt": "2027-01-01T01:50:25Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-69&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-695": {
+      "file": "ws-2-release-9e612bae.json",
+      "recordedAt": "2027-01-01T01:50:25Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-695&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f62": {
+      "file": "ws-2-release-bddfbe13.json",
+      "recordedAt": "2027-01-01T01:50:27Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f62&limit=100&offset=0"
+    },
     "/ws/2/release?limit=100&offset=0&query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f625d": {
       "file": "ws-2-release-646a0651.json",
       "recordedAt": "2026-12-31T17:18:02Z",
@@ -23,6 +119,42 @@
       "recordedAt": "2026-12-31T17:17:59Z",
       "status": 200,
       "url": "https://musicbrainz.org/ws/2/release?query=reid%3A18572d3b-b8d6-4ac1-8cda-6951a8f625d5&limit=100&offset=0"
+    },
+    "/ws/2/release?limit=100&offset=100&query=r": {
+      "file": "ws-2-release-500a379e.json",
+      "recordedAt": "2027-01-01T00:09:13Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=r&limit=100&offset=100"
+    },
+    "/ws/2/release?limit=100&offset=100&query=rei": {
+      "file": "ws-2-release-ebf68d92.json",
+      "recordedAt": "2027-01-01T01:30:18Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=rei&limit=100&offset=100"
+    },
+    "/ws/2/release?limit=100&offset=100&query=reid": {
+      "file": "ws-2-release-54479992.json",
+      "recordedAt": "2027-01-01T01:50:20Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid&limit=100&offset=100"
+    },
+    "/ws/2/release?limit=100&offset=200&query=r": {
+      "file": "ws-2-release-7a1ad561.json",
+      "recordedAt": "2027-01-01T00:09:15Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=r&limit=100&offset=200"
+    },
+    "/ws/2/release?limit=100&offset=200&query=rei": {
+      "file": "ws-2-release-98016e53.json",
+      "recordedAt": "2027-01-01T01:30:20Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=rei&limit=100&offset=200"
+    },
+    "/ws/2/release?limit=100&offset=200&query=reid": {
+      "file": "ws-2-release-fed70ad1.json",
+      "recordedAt": "2027-01-01T01:50:22Z",
+      "status": 200,
+      "url": "https://musicbrainz.org/ws/2/release?query=reid&limit=100&offset=200"
     }
   },
   "version": 1
