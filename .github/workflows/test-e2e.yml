@@ -42,9 +42,117 @@ jobs:
       - name: Install Maestro
         run: curl -Ls "https://get.maestro.mobile.dev" | bash
 
+      - name: Install mitmproxy
+        run: |
+          pipx install mitmproxy || {
+            python3 -m pip install --user --break-system-packages mitmproxy
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          }
+          mitmdump --version
+
       # If I ever need to diagnose a crash that's not reported in logcat
 #      - name: Decrypt debug Google Services file
 #        run: echo "${{ secrets.GOOGLE_SERVICES_DEBUG_JSON_BASE64 }}" | base64 -d > android/app/google-services.json
+
+      - name: Write E2E serve script
+        run: |
+          mkdir -p mitm
+          cat > mitm/run-e2e.sh <<'SCRIPT'
+          #!/usr/bin/env bash
+          # NOTE: reactivecircus/android-emulator-runner executes each LINE of the
+          # `script:` input as a separate `/usr/bin/sh -c` invocation, so multi-line
+          # constructs (loops, $!, if blocks) must live in a script file instead.
+          set -x
+          # Replay committed golden MusicBrainz responses through mitmproxy so the
+          # E2E run does not depend on the live server. On a store miss the request
+          # passes through to live MusicBrainz (non-strict by default), so an
+          # incomplete store never breaks a run. See .maestro/responses/README.md
+          # and .maestro/mitm/addon.py.
+          export E2E_MODE=serve
+          export E2E_MB_HOST=musicbrainz.org
+          export E2E_RESPONSES_DIR=.maestro/responses
+          mkdir -p mitm
+          mitmdump --listen-port 8080 -s .maestro/mitm/addon.py > mitm/mitmdump.log 2>&1 &
+          MITM_PID=$!
+          for _ in $(seq 1 30); do
+            if nc -z 127.0.0.1 8080 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if nc -z 127.0.0.1 8080 2>/dev/null; then echo "MITMPROXY_LISTENING=yes"; else echo "MITMPROXY_LISTENING=no"; fi
+
+          # Install the mitmproxy CA as a system CA. The FDroid debug build also
+          # trusts user-added CAs via <debug-overrides>, but the system CA keeps
+          # TLS interception transparent for every connection.
+          adb root || echo "ADB_ROOT_FAILED"
+          sleep 3
+          adb wait-for-device
+          adb remount || echo "ADB_REMOUNT_FAILED"
+          HASH=$(openssl x509 -inform PEM -subject_hash_old -in "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" | head -1)
+          CERT_DST="/system/etc/security/cacerts/$HASH.0"
+          if adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "$CERT_DST"; then
+            echo "CA_PUSH_OK"
+          else
+            echo "=== CA push failed; reboot + remount dance ==="
+            adb reboot || true
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            sleep 10
+            adb root || true
+            sleep 3
+            adb wait-for-device
+            adb remount || true
+            adb push "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" "$CERT_DST" || echo "CA_PUSH_FAILED_AFTER_REBOOT"
+          fi
+          adb shell chmod 644 "$CERT_DST" || true
+          adb shell restorecon "$CERT_DST" 2>/dev/null || true
+          # Reboot so the running system loads the cert into its trust store: the
+          # platform reads /system/etc/security/cacerts at boot, so a cert pushed
+          # after boot sits on disk but is never trusted, and every TLS handshake
+          # from the app fails with "Trust anchor for certification path not found".
+          echo "=== rebooting to apply CA cert ==="
+          adb reboot || true
+          adb wait-for-device
+          adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          sleep 10
+          adb shell "ls -la $CERT_DST" || echo "CA_NOT_VISIBLE"
+
+          # Route emulator traffic through mitmproxy (10.0.2.2 = host loopback).
+          adb shell settings put global http_proxy 10.0.2.2:8080
+          echo "HTTP_PROXY=$(adb shell settings get global http_proxy)"
+
+          ./gradlew installFDroidDebug
+          adb shell settings put system show_touches 1
+          adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
+          adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton
+          # Smoke-test proxy interception from the host: the TLS handshake must
+          # verify against the mitmproxy CA, otherwise interception is broken.
+          echo | openssl s_client -connect musicbrainz.org:443 -proxy 127.0.0.1:8080 \
+            -CAfile "$HOME/.mitmproxy/mitmproxy-ca-cert.pem" 2>/dev/null | grep -q "Verify return code: 0" \
+            && echo "PROXY_SMOKE_OK" || echo "PROXY_SMOKE_FAILED"
+          STATUS=0
+          $HOME/.maestro/bin/maestro test .maestro/pr || STATUS=$?
+          adb logcat -d --pid=$(adb shell pidof -s io.github.lydavid.musicsearch.debug) "*:E" > logcat || true
+          adb shell "run-as io.github.lydavid.musicsearch.debug cat /data/data/io.github.lydavid.musicsearch.debug/databases/musicsearch.db" > musicsearch.db || true
+
+          # Diagnostics. The emulator is discarded after this step, so resetting
+          # the proxy is best-effort only.
+          adb shell settings put global http_proxy :0 || true
+          kill "$MITM_PID" 2>/dev/null || true
+          cp mitm/mitmdump.log mitmdump.log || true
+          STUB_HITS=$(grep -c "STUB HIT" mitmdump.log || true)
+          echo "=== STUB HITS: $STUB_HITS ==="
+          grep "STUB HIT" mitmdump.log || true
+          echo "=== MISSES ===" && (grep -c "MISS" mitmdump.log || true)
+          if [ "$STUB_HITS" -eq 0 ]; then
+            echo "No golden response was ever served: either the emulator did not trust"
+            echo "the proxy CA (TLS handshake fails before any HTTP request) or no"
+            echo "MusicBrainz traffic was made. Failing loudly so this is not mistaken"
+            echo "for a fixture problem."
+            exit 1
+          fi
+          exit "$STATUS"
+          SCRIPT
+          chmod +x mitm/run-e2e.sh
 
       - name: Install app on emulator, run Maestro tests
         id: test
@@ -53,17 +161,12 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_3a
-          emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -memory 4096 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -writable-system
           disable-animations: true
           sdcard-path-or-size: 100M
-          script: |
-            ./gradlew installFDroidDebug
-            adb shell settings put system show_touches 1
-            adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
-            adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton
-            $HOME/.maestro/bin/maestro test .maestro/pr
-            adb logcat -d --pid=$(adb shell pidof -s io.github.lydavid.musicsearch.debug) "*:E" > logcat
-            adb shell "run-as io.github.lydavid.musicsearch.debug cat /data/data/io.github.lydavid.musicsearch.debug/databases/musicsearch.db" > musicsearch.db
+          # Single line on purpose: the runner executes each script line as a
+          # separate `/usr/bin/sh -c`; multi-line bodies must be script files.
+          script: bash mitm/run-e2e.sh
 
       # these commands should not fail if a file is not found
       - name: Move all potential artifacts to one place
@@ -72,6 +175,7 @@ jobs:
           mkdir -p artifacts
           mv /home/runner/.maestro/tests/ artifacts
           [ -f logcat ] && mv logcat artifacts
+          [ -f mitmdump.log ] && mv mitmdump.log artifacts
           find . -maxdepth 1 -name '*.db' -exec mv -t artifacts/ {} +
 
       - name: Save recordings
